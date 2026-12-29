@@ -1,0 +1,13 @@
+name: Español 🇪🇸
+general_1: » Responde al mensaje de un usuario o proporciona su usuario/ID.
+admin_2: » Transmisión pausada.
+admin_3: » Transmisión reanudada.
+admin_4: » Reproduciendo la siguiente canción...
+admin_5: » Transmisión detenida y cola vaciada.
+admin_6: » Transmisión finalizada por {0} ({1}). Cola vacía.
+lang_1: '» Selecciona un idioma para este grupo :'
+lang_2: » Idioma cambiado correctamente.
+lang_3: » Error al cambiar el idioma.
+lang_4: » Ya estás usando este mismo idioma.
+queue_2: » La cola está vacía.
+help_2: » Pulsa el botón de abajo para abrir el menú de ayuda.

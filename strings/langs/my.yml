@@ -1,0 +1,30 @@
+name: မြန်မာ 🇲🇲
+general_1: <blockquote>» အသုံးပြုသူ၏ မက်ဆေ့ချ်ကို ပြန်ကြားပါ သို့မဟုတ် username/ID
+  ပေးပါ။</blockquote>
+admin_1: <blockquote>» စထရင်းကို ပြန်လည်ဖွင့်ပြီးသား ဖြစ်ပါသည်။</blockquote>
+admin_2: '<blockquote>⏸ <b>စထရင်းကို ခေတ္တရပ်ထားပါသည်။</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_3: '<blockquote>▶️ <b>စထရင်းကို ပြန်ဖွင့်လိုက်ပါသည်။</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_4: <blockquote>⏭ <b>နောက်တစ်ပုဒ် ဖွင့်နေပါသည်...</b></blockquote>
+admin_5: '<blockquote>⏹ <b>စထရင်း ရပ်လိုက်ပြီး စာရင်းကို ရှင်းလင်းပြီးပါပြီ။</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_6: '<blockquote>💮 <b>စထရင်း ပြီးဆုံးသွားပါပြီ။</b>
+
+  • {0} • {1}
+
+  • စာရင်းတွင် သီချင်းမရှိတော့ပါ။</blockquote>'
+help_2: <blockquote>» အကူအညီမီနူးကို ကြည့်ရန် အောက်ပါခလုတ်ကို နှိပ်ပါ။</blockquote>
+queue_1: '<blockquote>» စာရင်းကို ယူနေပါသည်...
+
+  ခဏစောင့်ပါ...</blockquote>'
+queue_2: <blockquote>» သီချင်းစာရင်း အလွတ်ဖြစ်နေပါသည်။</blockquote>
+lang_1: <blockquote>🌐 <b>ဤအဖွဲ့အတွက် ဘာသာစကား ရွေးချယ်ပါ :</b></blockquote>
+lang_2: <blockquote>✅ <b>ဘာသာစကား ပြောင်းလဲပြီးပါပြီ။</b></blockquote>
+lang_3: <blockquote>❌ <b>ဘာသာစကား ပြောင်းလဲ၍ မရပါ။</b></blockquote>
+lang_4: <blockquote>» ဤဘာသာစကားကို အသုံးပြုနေပြီးသား ဖြစ်ပါသည်။</blockquote>
+CLOSE_BUTTON: ᴄʟσsє ⌫
+BACK_BUTTON: ʙΛᴄᴋ ⟳

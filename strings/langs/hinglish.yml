@@ -1,0 +1,76 @@
+name: ʜɪɴɢʟɪsʜ 🇮🇳
+general_1: <blockquote>» ᴋɪsɪ ᴜsᴇʀ ᴋᴇ ᴍᴇssᴀɢᴇ ᴘᴇ ʀᴇᴘʟʏ ᴋᴀʀᴏ ʏᴀ ᴜsᴋᴀ ᴜsᴇʀɴᴀᴍᴇ/ɪᴅ ᴅᴏ.</blockquote>
+admin_1: <blockquote>» ᴀᴅᴍɪɴ ɴᴇ sᴛʀᴇᴀᴍ ᴘᴇʜʟᴇ ʜɪ ʀᴇsᴜᴍᴇ ᴋᴀʀ ᴅɪʏᴀ ʜᴀɪ.</blockquote>
+admin_2: '<blockquote>⏸ <b>sᴛʀᴇᴀᴍ ᴘᴀᴜsᴇ ʜᴏ ɢᴀʏᴀ ʜᴀɪ</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_3: '<blockquote>▶️ <b>sᴛʀᴇᴀᴍ ʀᴇsᴜᴍᴇ ʜᴏ ɢᴀʏᴀ ʜᴀɪ</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_4: <blockquote>⏭ <b>ᴀɢʟᴀ ɢᴀᴀɴᴀ ᴄʜᴀʟ ʀᴀʜᴀ ʜᴀɪ...</b></blockquote>
+admin_5: '<blockquote>⏹ <b>sᴛʀᴇᴀᴍ ʙᴀɴᴅ ʜᴏ ɢᴀʏᴀ & ǫᴜᴇᴜᴇ ᴋʜᴀʟɪ ʜᴏ ɢᴀʏᴀ</b>
+
+  • ʙʏ : {0}</blockquote>'
+admin_6: '<blockquote>💮 <b>sᴛʀᴇᴀᴍ ᴋʜᴀᴛᴀᴍ ʜᴏ ɢᴀʏᴀ</b>
+
+  • {0} • {1}
+
+  • ǫᴜᴇᴜᴇ ᴍᴇ ᴀʙ ᴋᴏɪ ɢᴀᴀɴᴀ ɴᴀʜɪ ʜᴀɪ.</blockquote>'
+start_3: '🌟 <b>ʜᴇʏ {0},</b>
+
+  <b>ᴍᴀɪɴ {1} ʜᴏᴏɴ — ᴍᴜsɪᴄ ᴋᴇ ʟɪʏᴇ ʀᴇᴀᴅʏ.</b>
+
+
+  <b>{2} ᴍᴇ ᴀᴅᴅ ᴋᴀʀɴᴇ ᴋᴇ ʟɪʏᴇ sʜᴜᴋʀɪʏᴀ 🤗. {3} ᴀʙ ᴀᴄᴛɪᴠᴇ ʜᴀɪ.</b>'
+help_2: <blockquote>» ʜᴇʟᴘ ᴍᴇɴᴜ ᴅᴇᴋʜɴᴇ ᴋᴇ ʟɪʏᴇ ɴᴇᴇᴄʜᴇ ʙᴜᴛᴛᴏɴ ᴘᴇ ᴄʟɪᴄᴋ ᴋᴀʀᴏ.</blockquote>
+queue_1: '<blockquote>» ǫᴜᴇᴜᴇ ʟᴏᴀᴅ ʜᴏ ʀᴀʜᴀ ʜᴀɪ...
+
+  ᴛʜᴏᴅᴀ ᴡᴀɪᴛ ᴋᴀʀᴏ...</blockquote>'
+queue_2: <blockquote>» ǫᴜᴇᴜᴇ ᴀʙʜɪ ᴋʜᴀʟɪ ʜᴀɪ.</blockquote>
+queue_4: '<blockquote>💮 <b>ɴᴀʏᴀ ɢᴀᴀɴᴀ ǫᴜᴇᴜᴇ ᴍᴇ ᴀᴀ ɢᴀʏᴀ : : #{0}</b></blockquote>
+
+
+  <blockquote expandable>🎋 <b>ᴍᴇʟᴏᴅʏ :</b> {1}
+
+  🕛 <b>ʟᴇɴɢᴛʜ :</b> {2} ᴍɪɴs
+
+  💌 <b>ʀᴇǫᴜᴇsᴛᴇʀ :</b> {3}
+
+
+  💐 <b>ʀᴜᴋᴏ, ʙᴀs ᴄʜᴀʟɴᴇ ʜɪ ᴡᴀʟᴀ ʜᴀɪ</b></blockquote>'
+stream_1: '<blockquote>✨ <b>sᴏɴɪᴄ sᴇssɪᴏɴ sʜᴜʀᴜ ʜᴏ ɢᴀʏᴀ</b>
+
+  | <b>ᴍᴀᴢᴇ sᴇ sᴜɴᴏ</b> |</blockquote>
+
+
+  <blockquote expandable>🎶 <b>ɢᴀᴀɴᴀ</b> : <a href={0}>{1}</a>
+
+  ⏳ <b>ʟᴇɴɢᴛʜ</b> : {2} ᴍɪɴs
+
+  👤 <b>ʙᴀᴊᴀɴᴇ ᴡᴀʟᴀ</b> : {3}</blockquote>'
+stream_2: '<blockquote>✨ <b>ʟɪᴠᴇ sᴛʀᴇᴀᴍ sʜᴜʀᴜ ʜᴏ ɢᴀʏᴀ</b>
+
+  | <b>ᴍᴀᴢᴇ sᴇ sᴜɴᴏ</b> |</blockquote>
+
+
+  <blockquote expandable>🎶 <b>ɢᴀᴀɴᴀ</b> : ʟɪᴠᴇ sᴛʀᴇᴀᴍ [ᴜʀʟ]
+
+  👤 <b>ʙᴀᴊᴀɴᴇ ᴡᴀʟᴀ</b> : {0}</blockquote>'
+lang_1: <blockquote>🌐 <b>ɪs ɢʀᴏᴜᴘ ᴋᴇ ʟɪʏᴇ ʟᴀɴɢᴜᴀɢᴇ ᴄʜᴜɴᴏ :</b></blockquote>
+lang_2: <blockquote>✅ <b>ʟᴀɴɢᴜᴀɢᴇ ᴄʜᴀɴɢᴇ ʜᴏ ɢᴀʏɪ ʜᴀɪ.</b></blockquote>
+lang_3: <blockquote>❌ <b>ʟᴀɴɢᴜᴀɢᴇ ᴄʜᴀɴɢᴇ ɴᴀʜɪ ʜᴏ sᴀᴋɪ.</b></blockquote>
+lang_4: <blockquote>» ʏᴇ ʟᴀɴɢᴜᴀɢᴇ ᴘᴇʜʟᴇ sᴇ ʜɪ sᴇᴛ ʜᴀɪ.</blockquote>
+CLOSE_BUTTON: ᴄʟσsє ⌫
+BACK_BUTTON: ʙΛᴄᴋ ⟳
+H_B_1: Λᴅᴍɪη
+H_B_2: Λυᴛʜ
+H_B_3: sᴘєєᴅ
+H_B_4: ᴘʟΛʏ
+H_B_5: ᴠ-ᴄʜΛᴛ
+H_B_6: ʀєsᴛʀɪᴄᴛ
+H_B_7: ᴠᴄ-ʟσɢs
+H_B_8: ᴛʜᴜᴍʙηΛɪʟ
+H_B_9: sᴛΛʀᴛ
+H_B_10: ΛυᴛσᴘʟΛʏ
+H_B_11: sᴜᴅσ
+H_B_12: ɪηʟɪηє
