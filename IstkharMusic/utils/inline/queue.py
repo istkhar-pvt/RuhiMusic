@@ -1,7 +1,7 @@
 from typing import Union
 
-from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from pyrogram.enums import ButtonStyle
+from pyrogram.types import InlineKeyboardMarkup
+from .extras import colored_button
 
 def queue_markup(
     _,
@@ -13,11 +13,11 @@ def queue_markup(
 ):
     not_dur = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["QU_B_1"],
                 callback_data=f"GetQueued {CPLAY}|{videoid}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data="close",
             ),
@@ -25,23 +25,24 @@ def queue_markup(
     ]
     dur = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["QU_B_2"].format(played, dur),
                 callback_data="GetTimer",
             )
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["QU_B_1"],
                 callback_data=f"GetQueued {CPLAY}|{videoid}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data="close",
             ),
         ],
     ]
-    upl = InlineKeyboardMarkup(not_dur if DURATION == "Unknown" else dur)
+    info_row = [colored_button(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup")]
+    upl = InlineKeyboardMarkup((not_dur if DURATION == "Unknown" else dur) + [info_row])
     return upl
 
 
@@ -49,11 +50,11 @@ def queue_back_markup(_, CPLAY):
     upl = InlineKeyboardMarkup(
         [
             [
-                InlineKeyboardButton(
+                colored_button(
                     text=_["BACK_BUTTON"],
                     callback_data=f"queue_back_timer {CPLAY}",
                 ),
-                InlineKeyboardButton(
+                colored_button(
                     text=_["CLOSE_BUTTON"],
                     callback_data="close",
                 ),
@@ -66,10 +67,12 @@ def queue_back_markup(_, CPLAY):
 def aq_markup(_, chat_id):
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup"),
+        ],
+        [
+            colored_button(
                     text=_["CLOSE_BUTTON"],
                     callback_data="close",
-                    style=ButtonStyle.PRIMARY,
             ),
         ],
     ]
