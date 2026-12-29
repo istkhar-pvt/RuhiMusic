@@ -57,10 +57,10 @@ async def _skip_locked(message, _, chat_id):
     async def status(text):
         nonlocal mystic
         if mystic is None:
-            mystic = await message.reply_text(text, disable_web_page_preview=True)
+            mystic = await message.reply_text(text)
         else:
             try:
-                await mystic.edit_text(text, disable_web_page_preview=True)
+                await mystic.edit_text(text)
             except Exception:
                 pass
         return mystic
