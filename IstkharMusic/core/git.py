@@ -1,4 +1,5 @@
 import asyncio
+import os
 import shlex
 from typing import Tuple
 
@@ -30,6 +31,10 @@ def install_req(cmd: str) -> Tuple[str, str, int, int]:
 
 
 def git():
+    if os.getenv("RAILWAY_ENVIRONMENT") or os.getenv("RAILWAY_SERVICE_ID"):
+        LOGGER(__name__).info("Railway deployment: skipping Git upstream fetch")
+        return
+
     REPO_LINK = config.UPSTREAM_REPO
     if config.GIT_TOKEN:
         GIT_USERNAME = REPO_LINK.split("com/")[1].split("/")[0]
