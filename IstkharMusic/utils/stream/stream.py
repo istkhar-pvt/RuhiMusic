@@ -135,7 +135,7 @@ async def stream(
             else:
                 car = msg
             carbon = await Carbon.generate(car, randint(100, 10000000))
-            upl = close_markup(_)
+            upl = InlineKeyboardMarkup(aq_markup(_, chat_id))
             return await app.send_photo(
                 original_chat_id,
                 photo=carbon,
