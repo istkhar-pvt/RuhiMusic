@@ -14,6 +14,7 @@ from IstkharMusic.utils.inline import aq_markup, close_markup, stream_markup
 from IstkharMusic.utils.pastebin import IstkharBin
 from IstkharMusic.utils.stream.queue import put_queue, put_queue_index
 from IstkharMusic.utils.thumbnails import gen_thumb
+from IstkharMusic.utils.inline.play import send_player_card
 
 
 async def stream(
@@ -108,11 +109,11 @@ async def stream(
                     "video" if video else "audio",
                     forceplay=forceplay,
                 )
-                img = await gen_thumb(vidid)
                 button = stream_markup(_, chat_id)
-                run = await app.send_photo(
-                    original_chat_id,
-                    photo=img,
+                run = await send_player_card(
+                    chat_id=chat_id,
+                    original_chat_id=original_chat_id,
+                    videoid=vidid,
                     caption=_["stream_1"].format(
                         f"https://t.me/{app.username}?start=info_{vidid}",
                         title[:23],
@@ -206,11 +207,11 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await gen_thumb(vidid)
             button = stream_markup(_, chat_id)
-            run = await app.send_photo(
-                original_chat_id,
-                photo=img,
+            run = await send_player_card(
+                chat_id=chat_id,
+                original_chat_id=original_chat_id,
+                videoid=vidid,
                 caption=_["stream_1"].format(
                     f"https://t.me/{app.username}?start=info_{vidid}",
                     title[:23],
@@ -392,11 +393,11 @@ async def stream(
                 "video" if video else "audio",
                 forceplay=forceplay,
             )
-            img = await gen_thumb(vidid)
             button = stream_markup(_, chat_id)
-            run = await app.send_photo(
-                original_chat_id,
-                photo=img,
+            run = await send_player_card(
+                chat_id=chat_id,
+                original_chat_id=original_chat_id,
+                videoid=vidid,
                 caption=_["stream_1"].format(
                     f"https://t.me/{app.username}?start=info_{vidid}",
                     title[:23],
