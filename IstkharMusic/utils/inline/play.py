@@ -25,7 +25,66 @@ def track_markup(_, videoid, user_id, channel, fplay):
     return buttons
 
 
+async def send_player_card(chat_id, original_chat_id, videoid, caption, reply_markup, reply_to_message_id=None):
+    from IstkharMusic import app
+    from IstkharMusic.utils.database import is_thumb_enabled
+    from IstkharMusic.utils.thumbnails import gen_thumb
+
+    if await is_thumb_enabled(chat_id):
+        return await app.send_photo(
+            chat_id=original_chat_id,
+            photo=await gen_thumb(videoid),
+            caption=caption,
+            reply_markup=reply_markup,
+            reply_to_message_id=reply_to_message_id,
+        )
+    return await app.send_message(
+        chat_id=original_chat_id,
+        text=caption,
+        reply_markup=reply_markup,
+        reply_to_message_id=reply_to_message_id,
+        disable_web_page_preview=True,
+    )
+
+
+def player_more_markup(chat_id):
+    from IstkharMusic.utils.database import autoplay_cache, thumb_cache
+
+    auto = "ON ✅" if autoplay_cache.get(chat_id, False) else "OFF ❌"
+    thumb = "ON ✅" if thumb_cache.get(chat_id, True) else "OFF ❌"
+    return [
+        [
+            InlineKeyboardButton(
+                text=f"♫ ΛυᴛσᴘʟΛʏ: {auto}",
+                callback_data=f"player_more auto|{chat_id}",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=f"🖼 ᴛʜᴜᴍʙɴΛɪʟ: {thumb}",
+                callback_data=f"player_more thumb|{chat_id}",
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text="ʙΛᴄᴋ ⟳",
+                callback_data=f"player_more back|{chat_id}",
+            ),
+        ],
+    ]
+
+
+def _player_more_open(chat_id):
+    from IstkharMusic.misc import db
+
+    playing = db.get(chat_id)
+    return bool(playing and playing[0].get("more_open"))
+
+
 def stream_markup_timer(_, chat_id, played, dur):
+    if _player_more_open(chat_id):
+        return player_more_markup(chat_id)
+
     played_sec = time_to_seconds(played)
     duration_sec = time_to_seconds(dur)
 
@@ -69,11 +128,8 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
         [
             InlineKeyboardButton(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
+            InlineKeyboardButton(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
             InlineKeyboardButton(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
-        ],
-        [
-            InlineKeyboardButton(text="🖼 ᴛʜᴜᴍʙ", callback_data=f"thumb_cb toggle|{chat_id}"),
-            InlineKeyboardButton(text="♫ ΛυᴛσᴘʟΛʏ", callback_data=f"autoplay_cb toggle|{chat_id}"),
         ],
         [
             InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
@@ -83,6 +139,9 @@ def stream_markup_timer(_, chat_id, played, dur):
 
 
 def stream_markup(_, chat_id):
+    if _player_more_open(chat_id):
+        return player_more_markup(chat_id)
+
     buttons = [
         [
             InlineKeyboardButton(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup"),
@@ -96,11 +155,8 @@ def stream_markup(_, chat_id):
         ],
         [
             InlineKeyboardButton(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
+            InlineKeyboardButton(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
             InlineKeyboardButton(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
-        ],
-        [
-            InlineKeyboardButton(text="🖼 ᴛʜᴜᴍʙ", callback_data=f"thumb_cb toggle|{chat_id}"),
-            InlineKeyboardButton(text="♫ ΛυᴛσᴘʟΛʏ", callback_data=f"autoplay_cb toggle|{chat_id}"),
         ],
         [
             InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
