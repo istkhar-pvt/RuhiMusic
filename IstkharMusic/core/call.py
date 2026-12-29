@@ -33,6 +33,7 @@ from IstkharMusic.utils.inline.play import stream_markup
 from IstkharMusic.utils.autoplay import get_autoplay_track
 from IstkharMusic.utils.stream.autoclear import auto_clean
 from IstkharMusic.utils.thumbnails import gen_thumb
+from IstkharMusic.utils.inline.play import send_player_card
 from strings import get_string
 
 autoend = {}
@@ -438,12 +439,12 @@ class Call(PyTgCalls):
                     original_chat_id,
                     text=_["call_6"],
                 )
-            img = await gen_thumb(videoid)
             button = stream_markup(_, chat_id)
             await mystic.delete()
-            run = await app.send_photo(
-                chat_id=original_chat_id,
-                photo=img,
+            run = await send_player_card(
+                chat_id=chat_id,
+                original_chat_id=original_chat_id,
+                videoid=videoid,
                 caption=_["stream_1"].format(
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
@@ -511,11 +512,11 @@ class Call(PyTgCalls):
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "tg"
             else:
-                img = await gen_thumb(videoid)
                 button = stream_markup(_, chat_id)
-                run = await app.send_photo(
-                    chat_id=original_chat_id,
-                    photo=img,
+                run = await send_player_card(
+                    chat_id=chat_id,
+                    original_chat_id=original_chat_id,
+                    videoid=videoid,
                     caption=_["stream_1"].format(
                         f"https://t.me/{app.username}?start=info_{videoid}",
                         title[:23],
