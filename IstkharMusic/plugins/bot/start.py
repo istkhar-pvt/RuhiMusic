@@ -5,6 +5,7 @@ from pyrogram.enums import ChatType, ParseMode
 from pyrogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    InputMediaPhoto,
     Message,
     CallbackQuery,
 )
@@ -216,17 +217,24 @@ async def back_to_start_cb(client, query: CallbackQuery):
     out = private_panel(_)
     UP, CPU, RAM, DISK = await bot_sys_stats()
 
-    await query.message.edit_caption(
-        caption=_["start_2"].format(
-            query.from_user.mention,
-            app.mention,
-            UP,
-            DISK,
-            CPU,
-            RAM,
-        ),
-        reply_markup=InlineKeyboardMarkup(out),
+    caption = _["start_2"].format(
+        query.from_user.mention,
+        app.mention,
+        UP,
+        DISK,
+        CPU,
+        RAM,
     )
+    if query.message.video:
+        await query.message.edit_media(
+            media=InputMediaPhoto(media=config.START_IMG_URL, caption=caption),
+            reply_markup=InlineKeyboardMarkup(out),
+        )
+    else:
+        await query.message.edit_caption(
+            caption=caption,
+            reply_markup=InlineKeyboardMarkup(out),
+        )
     await query.answer()
 
 @app.on_message(filters.new_chat_members, group=-1)
