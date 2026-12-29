@@ -13,183 +13,174 @@ from IstkharMusic.utils.stream.autoclear import auto_clean
 from IstkharMusic.utils.inline.play import send_player_card
 from config import BANNED_USERS
 
+# The shared transition guard is used when available; otherwise serialize commands locally.
+_manual_transitions = set()
+
 
 @app.on_message(
     filters.command(["skip", "cskip", "next", "cnext"]) & filters.group & ~BANNED_USERS
 )
 @AdminRightsCheck
 async def skip(cli, message: Message, _, chat_id):
+    switching = getattr(Istkhar, 'transitioning_chats', _manual_transitions)
+    if chat_id in switching:
+        return
+    switching.add(chat_id)
+    try:
+        await _skip_locked(message, _, chat_id)
+    finally:
+        switching.discard(chat_id)
+
+
+async def _skip_locked(message, _, chat_id):
     loop = await get_loop(chat_id)
     if loop != 0:
         return await message.reply_text(_["admin_8"])
     check = db.get(chat_id)
     if not check:
         return await message.reply_text(_["queue_2"])
-    queue_len = len(check)
+
+    current = check[0]
+    count = 1
     if len(message.command) > 1:
         query = message.text.split(None, 1)[1].strip()
         if not query.isnumeric():
             return await message.reply_text(_["admin_9"])
-        skip_count = int(query)
-        skippable_tracks = queue_len - 1
-        if queue_len > 2:
-            if 1 <= skip_count <= skippable_tracks:
-                for count in range(skip_count):
-                    if not check: break
-                    popped = check.pop(0)
-                    if popped:
-                        await auto_clean(popped)
-                if not check:
-                    await message.reply_text(
-                        text=_["admin_6"].format(
-                            message.from_user.mention, message.chat.title
-                        ),
-                        reply_markup=close_markup(_),
-                    )
-                    try:
-                        return await Istkhar.stop_stream(chat_id)
-                    except:
-                        return
-            else:
-                return await message.reply_text(_["admin_11"].format(skippable_tracks))
-        else:
+        count = int(query)
+        if len(check) < 2:
             return await message.reply_text(_["admin_10"])
-    else:
-        popped = check.pop(0)
-        if popped:
-            await auto_clean(popped)
-        if not check:
-            if await is_autoplay(chat_id) and isinstance(popped, dict):
-                last_title = popped.get("title", "")
-                last_vidid = popped.get("vidid", "")
-                if last_title and last_vidid not in ("telegram", "soundcloud"):
-                    _ap_msg = None
-                    try:
-                        _ap_msg = await message.reply_text("🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ғᴇᴛᴄʜɪɴɢ ɴᴇxᴛ sᴏɴɢ...</b>")
-                    except Exception:
-                        pass
-                    next_track = await get_autoplay_track(chat_id, last_title, last_vidid)
-                    if _ap_msg:
-                        try:
-                            if next_track:
-                                await _ap_msg.edit_text("🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ᴅᴏᴡɴʟᴏᴀᴅɪɴɢ...</b>")
-                            else:
-                                await _ap_msg.delete()
-                        except Exception:
-                            pass
-                    if next_track:
-                        check.append(
-                            {
-                                "title": next_track["title"],
-                                "dur": next_track["dur"],
-                                "streamtype": "audio",
-                                "by": "ᴀᴜᴛᴏᴘʟᴀʏ",
-                                "user_id": 0,
-                                "chat_id": message.chat.id,
-                                "file": f"vid_{next_track['vidid']}",
-                                "vidid": next_track["vidid"],
-                                "seconds": next_track["seconds"],
-                                "played": 0,
-                            }
-                        )
-            if not check:
-                await message.reply_text(
-                    text=_["admin_6"].format(
-                        message.from_user.mention, message.chat.title
-                    ),
-                    reply_markup=close_markup(_),
-                )
-                try:
-                    return await Istkhar.stop_stream(chat_id)
-                except:
-                    return
-    queued = check[0]["file"]
-    title = (check[0]["title"]).title()
-    user = check[0]["by"]
-    streamtype = check[0]["streamtype"]
-    videoid = check[0]["vidid"]
-    status = True if str(streamtype) == "video" else None
-    db[chat_id][0]["played"] = 0
-    if "old_dur" in check[0]:
-        db[chat_id][0]["dur"] = check[0]["old_dur"]
-        db[chat_id][0]["seconds"] = check[0]["old_second"]
-        db[chat_id][0]["speed_path"] = None
-        db[chat_id][0]["speed"] = 1.0
-    try:
-        if "live_" in queued:
-            n, link = await YouTube.video(videoid, True)
-            if n == 0:
-                return await message.reply_text(_["admin_7"].format(title))
-            try:
-                image = await YouTube.thumbnail(videoid, True)
-            except:
-                image = None
-            try:
-                await Istkhar.skip_stream(chat_id, link, video=status, image=image)
-            except:
-                return await message.reply_text(_["call_6"])
-            await send_now_playing(message, videoid, title, check[0]["dur"], user, _, chat_id, "tg")
+        if not 1 <= count < len(check):
+            return await message.reply_text(_["admin_11"].format(len(check) - 1))
 
-        elif "vid_" in queued:
-            mystic = await message.reply_text(_["call_7"], disable_web_page_preview=True)
+    mystic = None
+
+    async def status(text):
+        nonlocal mystic
+        if mystic is None:
+            mystic = await message.reply_text(text, disable_web_page_preview=True)
+        else:
             try:
-                file_path, direct = await YouTube.download(
-                    videoid, mystic, videoid=True, video=status
-                )
-            except:
-                return await mystic.edit_text(_["call_6"])
-            try:
-                image = await YouTube.thumbnail(videoid, True)
-            except:
-                image = None
-            try:
-                await Istkhar.skip_stream(chat_id, file_path, video=status, image=image)
-            except:
-                return await mystic.edit_text(_["call_6"])
+                await mystic.edit_text(text, disable_web_page_preview=True)
+            except Exception:
+                pass
+        return mystic
+
+    async def clear_status():
+        if mystic is not None:
             try:
                 await mystic.delete()
             except Exception:
                 pass
-            await send_now_playing(message, videoid, title, check[0]["dur"], user, _, chat_id, "stream")
 
+    def still_current():
+        live = db.get(chat_id)
+        return live is check and bool(live) and live[0] is current
+
+    try:
+        next_item = check[count] if len(check) > count else None
+        if next_item is None and await is_autoplay(chat_id):
+            last_title = current.get("title", "")
+            last_vidid = current.get("vidid", "")
+            if last_title and last_vidid not in ("telegram", "soundcloud"):
+                await status("🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ғᴇᴛᴄʜɪɴɢ ɴᴇxᴛ sᴏɴɢ...</b>")
+                next_track = await get_autoplay_track(chat_id, last_title, last_vidid)
+                if not still_current():
+                    return await clear_status()
+                if len(check) > count:
+                    next_item = check[count]
+                elif next_track:
+                    next_item = {
+                        "title": next_track["title"],
+                        "dur": next_track["dur"],
+                        "streamtype": "audio",
+                        "by": "ᴀᴜᴛᴏᴘʟᴀʏ",
+                        "user_id": 0,
+                        "chat_id": message.chat.id,
+                        "file": f"vid_{next_track['vidid']}",
+                        "vidid": next_track["vidid"],
+                        "seconds": next_track["seconds"],
+                        "played": 0,
+                    }
+        if not still_current():
+            return await clear_status()
+        if next_item is None:
+            await clear_status()
+            await Istkhar.stop_stream(chat_id)
+            await auto_clean(current)
+            return await message.reply_text(
+                _["admin_6"].format(message.from_user.mention, message.chat.title),
+                reply_markup=close_markup(_),
+            )
+
+        queued = next_item["file"]
+        videoid = next_item["vidid"]
+        title = next_item["title"].title()
+        user = next_item["by"]
+        streamtype = next_item["streamtype"]
+        video = streamtype == "video"
+        duration = next_item.get("old_dur") or next_item["dur"]
+        source = queued
+        if "live_" in queued:
+            n, source = await YouTube.video(videoid, True)
+            if n == 0 or not source:
+                raise ValueError("Live source unavailable")
+        elif "vid_" in queued:
+            await status(
+                "🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ᴅᴏᴡɴʟᴏᴀᴅɪɴɢ...</b>"
+                if next_item.get("by") == "ᴀᴜᴛᴏᴘʟᴀʏ" else _["call_7"]
+            )
+            source, direct = await YouTube.download(
+                videoid, mystic, videoid=True, video=video
+            )
+            if not source:
+                raise ValueError("Next source unavailable")
         elif "index_" in queued:
-            try:
-                await Istkhar.skip_stream(chat_id, videoid, video=status)
-            except:
-                return await message.reply_text(_["call_6"])
-            button = stream_markup(_, chat_id)
+            source = videoid
+
+        if not still_current():
+            return await clear_status()
+        await Istkhar.skip_stream(chat_id, source, video=video)
+        if not still_current():
+            return await clear_status()
+
+        # Commit the queue only after the existing playback engine accepts the source.
+        removed = check[:count]
+        del check[:count]
+        if not check or check[0] is not next_item:
+            check.insert(0, next_item)
+        next_item["played"] = 0
+        if next_item.get("old_dur"):
+            next_item["dur"] = next_item["old_dur"]
+            next_item["seconds"] = next_item["old_second"]
+            next_item["speed_path"] = None
+            next_item["speed"] = 1.0
+        for item in removed:
+            await auto_clean(item)
+        await clear_status()
+    except Exception as exc:
+        print(f"Skip transition failed: {type(exc).__name__}")
+        await status(_["call_6"])
+        return
+
+    # A Telegram UI failure after successful playback must not report stream failure.
+    try:
+        if "index_" in queued:
             run = await message.reply_photo(
                 photo=config.STREAM_IMG_URL,
                 caption=_["stream_2"].format(user),
-                reply_markup=InlineKeyboardMarkup(button),
+                reply_markup=InlineKeyboardMarkup(stream_markup(_, chat_id)),
             )
-            db[chat_id][0]["mystic"] = run
-            db[chat_id][0]["markup"] = "tg"
-
+            if db.get(chat_id) and db[chat_id][0] is next_item:
+                next_item["mystic"] = run
+                next_item["markup"] = "tg"
+        elif videoid == "telegram":
+            await send_custom_ui(message, config.TELEGRAM_AUDIO_URL, config.TELEGRAM_VIDEO_URL, streamtype, config.SUPPORT_GROUP, title, duration, user, _, chat_id)
+        elif videoid == "soundcloud":
+            await send_custom_ui(message, config.SOUNDCLOUD_IMG_URL, config.TELEGRAM_VIDEO_URL, streamtype, config.SUPPORT_GROUP, title, duration, user, _, chat_id)
         else:
-            if videoid == "telegram":
-                image = None
-            elif videoid == "soundcloud":
-                image = None
-            else:
-                try:
-                    image = await YouTube.thumbnail(videoid, True)
-                except:
-                    image = None
-            try:
-                await Istkhar.skip_stream(chat_id, queued, video=status, image=image)
-            except:
-                return await message.reply_text(_["call_6"])
-            
-            if videoid == "telegram":
-                await send_custom_ui(message, config.TELEGRAM_AUDIO_URL, config.TELEGRAM_VIDEO_URL, streamtype, config.SUPPORT_GROUP, title, check[0]["dur"], user, _, chat_id)
-            elif videoid == "soundcloud":
-                await send_custom_ui(message, config.SOUNCLOUD_IMG_URL, config.TELEGRAM_VIDEO_URL, streamtype, config.SUPPORT_GROUP, title, check[0]["dur"], user, _, chat_id)
-            else:
-                await send_now_playing(message, videoid, title, check[0]["dur"], user, _, chat_id, "stream")
+            await send_now_playing(message, videoid, title, duration, user, _, chat_id, "stream")
     except Exception as exc:
-        print(f"Skip handler error: {type(exc).__name__}")
-        return await message.reply_text(_["call_6"])
+        print(f"Skip player UI error: {type(exc).__name__}")
 
 async def send_now_playing(message, videoid, title, duration, user, _, chat_id, markup_type):
     button = stream_markup(_, chat_id)
