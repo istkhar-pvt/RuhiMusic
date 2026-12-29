@@ -10,7 +10,7 @@ from IstkharMusic.utils.database import get_loop, is_autoplay, is_thumb_enabled
 from IstkharMusic.utils.decorators import AdminRightsCheck
 from IstkharMusic.utils.inline import close_markup, stream_markup
 from IstkharMusic.utils.stream.autoclear import auto_clean
-from IstkharMusic.utils.thumbnails import gen_thumb
+from IstkharMusic.utils.inline.play import send_player_card
 from config import BANNED_USERS
 
 
@@ -146,7 +146,10 @@ async def skip(cli, message: Message, _, chat_id):
                 await Istkhar.skip_stream(chat_id, file_path, video=status, image=image)
             except:
                 return await mystic.edit_text(_["call_6"])
-            await mystic.delete()
+            try:
+                await mystic.delete()
+            except Exception:
+                pass
             await send_now_playing(message, videoid, title, check[0]["dur"], user, _, chat_id, "stream")
 
         elif "index_" in queued:
@@ -184,7 +187,8 @@ async def skip(cli, message: Message, _, chat_id):
                 await send_custom_ui(message, config.SOUNCLOUD_IMG_URL, config.TELEGRAM_VIDEO_URL, streamtype, config.SUPPORT_GROUP, title, check[0]["dur"], user, _, chat_id)
             else:
                 await send_now_playing(message, videoid, title, check[0]["dur"], user, _, chat_id, "stream")
-    except Exception:
+    except Exception as exc:
+        print(f"Skip handler error: {type(exc).__name__}")
         return await message.reply_text(_["call_6"])
 
 async def send_now_playing(message, videoid, title, duration, user, _, chat_id, markup_type):
@@ -195,21 +199,20 @@ async def send_now_playing(message, videoid, title, duration, user, _, chat_id, 
         duration,
         user,
     )
-    if await is_thumb_enabled(chat_id):
-        img = await gen_thumb(videoid)
-        run = await message.reply_photo(
-            photo=img,
+    try:
+        run = await send_player_card(
+            chat_id=chat_id,
+            original_chat_id=message.chat.id,
+            videoid=videoid,
             caption=caption,
             reply_markup=InlineKeyboardMarkup(button),
         )
-    else:
-        run = await message.reply_text(
-            text=caption,
-            reply_markup=InlineKeyboardMarkup(button),
-            disable_web_page_preview=True,
-        )
-    db[chat_id][0]["mystic"] = run
-    db[chat_id][0]["markup"] = markup_type
+        if db.get(chat_id) and db[chat_id][0].get("vidid") == videoid:
+            db[chat_id][0]["mystic"] = run
+            db[chat_id][0]["markup"] = markup_type
+    except Exception as exc:
+        # Playback already switched. A card delivery issue is not a stream failure.
+        print(f"Skip player card error: {type(exc).__name__}")
 
 async def send_custom_ui(message, audio_img, video_img, streamtype, link, title, duration, user, _, chat_id):
     button = stream_markup(_, chat_id)
