@@ -1,7 +1,7 @@
 import os
 from pyrogram import filters
 from pyrogram.enums import ButtonStyle
-from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaVideo
 
 import config
 from IstkharMusic import app
@@ -93,8 +93,8 @@ async def source_info_cb(_, query: CallbackQuery):
             ],
             [
                 InlineKeyboardButton(
-                    text="═ ᴄʟσsє ═",
-                    callback_data="close",
+                    text="ʙΛᴄᴋ ⟳",
+                    callback_data="back_to_start",
                     style=ButtonStyle.SUCCESS,
                 ),
             ],
@@ -102,21 +102,26 @@ async def source_info_cb(_, query: CallbackQuery):
     )
     if os.path.exists(SOURCE_VIDEO_PATH):
         try:
-            await query.message.reply_video(
-                video=SOURCE_VIDEO_PATH,
-                caption=text,
+            await query.message.edit_media(
+                media=InputMediaVideo(
+                    media=SOURCE_VIDEO_PATH,
+                    caption=text,
+                    supports_streaming=True,
+                ),
                 reply_markup=markup,
-                supports_streaming=True,
             )
             await query.answer()
             return
         except Exception:
             pass
     try:
-        await query.edit_message_text(text, reply_markup=markup, disable_web_page_preview=True)
-    except Exception:
-        try:
+        if query.message.photo or query.message.video:
             await query.edit_message_caption(caption=text, reply_markup=markup)
-        except Exception:
-            await query.message.reply_text(text, reply_markup=markup, disable_web_page_preview=True)
+        else:
+            await query.edit_message_text(
+                text, reply_markup=markup, disable_web_page_preview=True
+            )
+    except Exception:
+        await query.answer("Unable to open source panel. Please try again.", show_alert=True)
+        return
     await query.answer()
