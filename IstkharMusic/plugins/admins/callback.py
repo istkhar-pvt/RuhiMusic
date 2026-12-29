@@ -22,6 +22,7 @@ from IstkharMusic.utils.formatters import seconds_to_min
 from IstkharMusic.utils.inline import close_markup, stream_markup, stream_markup_timer
 from IstkharMusic.utils.stream.autoclear import auto_clean
 from IstkharMusic.utils.thumbnails import gen_thumb
+from IstkharMusic.utils.inline.play import send_player_card
 from config import (
     BANNED_USERS,
     SOUNCLOUD_IMG_URL,
@@ -264,9 +265,11 @@ async def del_back_playlist(client, CallbackQuery, _):
             except:
                 return await CallbackQuery.message.reply_text(_["call_6"])
             button = stream_markup(_, chat_id)
-            img = await gen_thumb(videoid)
-            run = await CallbackQuery.message.reply_photo(
-                photo=img,
+            run = await send_player_card(
+                chat_id=chat_id,
+                original_chat_id=CallbackQuery.message.chat.id,
+                videoid=videoid,
+                reply_to_message_id=CallbackQuery.message.id,
                 caption=_["stream_1"].format(
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
@@ -300,9 +303,11 @@ async def del_back_playlist(client, CallbackQuery, _):
             except:
                 return await mystic.edit_text(_["call_6"])
             button = stream_markup(_, chat_id)
-            img = await gen_thumb(videoid)
-            run = await CallbackQuery.message.reply_photo(
-                photo=img,
+            run = await send_player_card(
+                chat_id=chat_id,
+                original_chat_id=CallbackQuery.message.chat.id,
+                videoid=videoid,
+                reply_to_message_id=CallbackQuery.message.id,
                 caption=_["stream_1"].format(
                     f"https://t.me/{app.username}?start=info_{videoid}",
                     title[:23],
@@ -371,9 +376,11 @@ async def del_back_playlist(client, CallbackQuery, _):
                 db[chat_id][0]["markup"] = "tg"
             else:
                 button = stream_markup(_, chat_id)
-                img = await gen_thumb(videoid)
-                run = await CallbackQuery.message.reply_photo(
-                    photo=img,
+                run = await send_player_card(
+                    chat_id=chat_id,
+                    original_chat_id=CallbackQuery.message.chat.id,
+                    videoid=videoid,
+                    reply_to_message_id=CallbackQuery.message.id,
                     caption=_["stream_1"].format(
                         f"https://t.me/{app.username}?start=info_{videoid}",
                         title[:23],
