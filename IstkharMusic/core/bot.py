@@ -1,3 +1,4 @@
+import asyncio
 import sys
 if sys.platform != "win32":
     import uvloop
@@ -24,7 +25,18 @@ class Istkhar(Client):
         )
 
     async def start(self):
-        await super().start()
+        while True:
+            try:
+                await super().start()
+                break
+            except errors.FloodWait as exc:
+                wait_seconds = max(1, int(exc.value)) + 5
+                LOGGER(__name__).warning(
+                    f"Telegram FloodWait: waiting {wait_seconds}s before bot login retry."
+                )
+                if self.is_connected:
+                    await self.disconnect()
+                await asyncio.sleep(wait_seconds)
         self.id = self.me.id
         self.name = self.me.first_name
         self.username = self.me.username
