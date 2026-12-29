@@ -1,22 +1,22 @@
 import math
-from pyrogram.types import InlineKeyboardButton
+from .extras import colored_button
 from IstkharMusic.utils.formatters import seconds_to_min, time_to_seconds
 
 
 def track_markup(_, videoid, user_id, channel, fplay):
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_1"],
                 callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_2"],
                 callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data=f"forceclose {videoid}|{user_id}",
             ),
@@ -52,26 +52,39 @@ def player_more_markup(chat_id):
 
     auto = "ON ✅" if autoplay_cache.get(chat_id, False) else "OFF ❌"
     thumb = "ON ✅" if thumb_cache.get(chat_id, True) else "OFF ❌"
-    return [
+    buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=f"♫ ΛυᴛσᴘʟΛʏ: {auto}",
                 callback_data=f"player_more auto|{chat_id}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=f"🖼 ᴛʜᴜᴍʙɴΛɪʟ: {thumb}",
                 callback_data=f"player_more thumb|{chat_id}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text="ʙΛᴄᴋ ⟳",
                 callback_data=f"player_more back|{chat_id}",
             ),
         ],
     ]
+    return _player_colors(buttons, chat_id)
+
+
+def _player_colors(buttons, chat_id):
+    from IstkharMusic.misc import db
+
+    playing = db.get(chat_id)
+    if playing:
+        palette = playing[0].setdefault("button_colors", {})
+        for row in buttons:
+            for button in row:
+                button.style = palette.setdefault(button.callback_data, button.style)
+    return buttons
 
 
 def _player_more_open(chat_id):
@@ -114,28 +127,28 @@ def stream_markup_timer(_, chat_id, played, dur):
 
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=f"{played} {bar} - {rem_text}",
                 callback_data="GetTimer",
             ),
         ],
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}"),
-            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),
-            InlineKeyboardButton(text="□", callback_data=f"ADMIN Stop|{chat_id}"),
+            colored_button(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),
+            colored_button(text="II", callback_data=f"ADMIN Pause|{chat_id}"),
+            colored_button(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),
+            colored_button(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),
+            colored_button(text="□", callback_data=f"ADMIN Stop|{chat_id}"),
         ],
         [
-            InlineKeyboardButton(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
-            InlineKeyboardButton(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
-            InlineKeyboardButton(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
+            colored_button(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
+            colored_button(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
+            colored_button(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
         ],
         [
-            InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
+            colored_button(text=_["CLOSE_BUTTON"], callback_data="close"),
         ],
     ]
-    return buttons
+    return _player_colors(buttons, chat_id)
 
 
 def stream_markup(_, chat_id):
@@ -144,41 +157,38 @@ def stream_markup(_, chat_id):
 
     buttons = [
         [
-            InlineKeyboardButton(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup"),
+            colored_button(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),
+            colored_button(text="II", callback_data=f"ADMIN Pause|{chat_id}"),
+            colored_button(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),
+            colored_button(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),
+            colored_button(text="□", callback_data=f"ADMIN Stop|{chat_id}"),
         ],
         [
-            InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}"),
-            InlineKeyboardButton(text="II", callback_data=f"ADMIN Pause|{chat_id}"),
-            InlineKeyboardButton(text="↻", callback_data=f"ADMIN Replay|{chat_id}"),
-            InlineKeyboardButton(text="‣‣I", callback_data=f"ADMIN Skip|{chat_id}"),
-            InlineKeyboardButton(text="□", callback_data=f"ADMIN Stop|{chat_id}"),
+            colored_button(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
+            colored_button(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
+            colored_button(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
         ],
         [
-            InlineKeyboardButton(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
-            InlineKeyboardButton(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
-            InlineKeyboardButton(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
-        ],
-        [
-            InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
+            colored_button(text=_["CLOSE_BUTTON"], callback_data="close"),
         ],
     ]
-    return buttons
+    return _player_colors(buttons, chat_id)
 
 
 def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_1"],
                 callback_data=f"AyushPlaylists {videoid}|{user_id}|{ptype}|a|{channel}|{fplay}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_2"],
                 callback_data=f"AyushPlaylists {videoid}|{user_id}|{ptype}|v|{channel}|{fplay}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data=f"forceclose {videoid}|{user_id}",
             ),
@@ -190,13 +200,13 @@ def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
 def livestream_markup(_, videoid, user_id, mode, channel, fplay):
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_3"],
                 callback_data=f"LiveStream {videoid}|{user_id}|{mode}|{channel}|{fplay}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data=f"forceclose {videoid}|{user_id}",
             ),
@@ -209,25 +219,25 @@ def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
     query = f"{query[:20]}"
     buttons = [
         [
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_1"],
                 callback_data=f"MusicStream {videoid}|{user_id}|a|{channel}|{fplay}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["P_B_2"],
                 callback_data=f"MusicStream {videoid}|{user_id}|v|{channel}|{fplay}",
             ),
         ],
         [
-            InlineKeyboardButton(
+            colored_button(
                 text="◁",
                 callback_data=f"slider B|{query_type}|{query}|{user_id}|{channel}|{fplay}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text=_["CLOSE_BUTTON"],
                 callback_data=f"forceclose {query}|{user_id}",
             ),
-            InlineKeyboardButton(
+            colored_button(
                 text="▷",
                 callback_data=f"slider F|{query_type}|{query}|{user_id}|{channel}|{fplay}",
             ),
