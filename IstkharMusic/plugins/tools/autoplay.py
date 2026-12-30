@@ -6,7 +6,7 @@ from IstkharMusic import app
 from IstkharMusic.utils.inline.extras import expire_notice
 from IstkharMusic.misc import SUDOERS
 from IstkharMusic.utils.database import autoplay_off, autoplay_on, is_autoplay
-from config import BANNED_USERS, LOGGER_ID
+from config import BANNED_USERS
 
 
 async def _is_admin_or_sudo(chat_id: int, user_id: int) -> bool:
@@ -69,24 +69,7 @@ async def _announce_autoplay(chat_id: int, user, enabled: bool):
     except Exception:
         pass
 
-    # Autoplay Logger -> LOGGER_ID
-    try:
-        chat = await app.get_chat(chat_id)
-        chat_title = chat.title or "Unknown Group"
-    except Exception:
-        chat_title = "Unknown Group"
-    status_tag = "єηᴧʙʟєᴅ ✅" if enabled else "ᴅɪsᴧʙʟєᴅ ❌"
-    log_text = (
-        "#𝗔𝗨𝗧𝗢𝗣𝗟𝗔𝗬_𝗟𝗢𝗚\n\n"
-        f"◎ <b>ᴄʜᴧᴛ :</b> {chat_title}\n"
-        f"◎ <b>ᴄʜᴧᴛ ɪᴅ :</b> <code>{chat_id}</code>\n"
-        f"◎ <b>sᴛᴧᴛυs :</b> {status_tag}\n"
-        f"◎ <b>ʙʏ :</b> {user.mention} (<code>{user.id}</code>)"
-    )
-    try:
-        await app.send_message(LOGGER_ID, log_text)
-    except Exception:
-        pass
+
 
 @app.on_message(filters.command(["autoplay"]) & filters.group & ~BANNED_USERS)
 async def autoplay_cmd(_, message: Message):
