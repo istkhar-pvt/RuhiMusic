@@ -5,6 +5,7 @@ import re
 import time
 from difflib import SequenceMatcher
 from typing import Optional
+import unicodedata
 
 from py_yt import VideosSearch
 
@@ -144,9 +145,15 @@ def _tokens(text: str) -> set:
 
 
 def song_key(title: str) -> str:
-    """Normalized 'which song is this' key: all meaningful words, no upload noise."""
-    primary = re.split(r"\s*[|•]\s*|\s+[-–—]\s+|(?<=\))\s+I\s+", title or "", maxsplit=1)[0]
-    return " ".join(w for w in _norm(primary).split() if w not in _NOISE_WORDS)
+    """Track identity with credit and upload noise removed."""
+    title = unicodedata.normalize("NFKC", title or "")
+    primary = re.split(r"\s*[|•]\s*|\s+[-–—:]\s+|\s+[Il]\s+", title, maxsplit=1)[0]
+    primary = _norm(primary)
+    aliases = {"ishk": "ishq", "isq": "ishq", "ishqu": "ishq", "pyaar": "pyar"}
+    extra = {"status", "edit", "extended", "reupload", "reuploaded", "fresh",
+             "sped", "up", "slow", "whatsapp", "cover", "karaoke", "yt"}
+    return " ".join(aliases.get(w, w) for w in primary.split()
+                    if w not in _NOISE_WORDS and w not in extra and not w.isdigit())
 
 
 def parse_duration(value) -> int:
@@ -300,7 +307,7 @@ def note_played(chat_id: int, title: str, vidid: str = None, by: str = "",
 # SCORING
 # =========================================================
 def _is_dup(key: str, known: list) -> bool:
-    """Same song, different upload (slowed / lyrical / re-upload / reordered title)."""
+    """Reject same title, extended title, transliteration and re-uploads."""
     if not key:
         return False
     words = set(key.split())
@@ -309,7 +316,16 @@ def _is_dup(key: str, known: list) -> bool:
             continue
         if key == k:
             return True
+        # One-word anchors like Ishq must not spawn endless Ishq-title variants.
+        if len(k.split()) == 1 and len(k) >= 4 and k in words:
+            return True
+        if len(key.split()) == 1 and len(key) >= 4 and key in set(k.split()):
+            return True
         if len(key) > 6 and len(k) > 6 and SequenceMatcher(None, key, k).ratio() >= 0.82:
+            return True
+        if len(k.split()) >= 2 and re.search(r"(?<!\w)" + re.escape(k) + r"(?!\w)", key):
+            return True
+        if len(key.split()) >= 2 and re.search(r"(?<!\w)" + re.escape(key) + r"(?!\w)", k):
             return True
         other = set(k.split())
         small, large = (words, other) if len(words) <= len(other) else (other, words)
@@ -336,7 +352,7 @@ def score_candidate(cand: dict, vibe: dict, chat_id: int = 0,
     title = cand.get("title") or ""
     sec = cand.get("duration_sec", 0)
 
-    if _BAD_TITLE.search(title):
+    if _BAD_TITLE.search(title) or re.search(r"\b(playlist|song collection|all songs|best of|top\s*\d+|non\s*stop|jukebox|hits collection|songs mix|mashup)\b", title, re.I):
         return None
     if not sec or sec < _MIN_SECONDS:  # live streams / shorts / unknown
         return None
@@ -505,6 +521,42 @@ async def _search(query, limit=15):
     except Exception:
         return []
 
+def _mix_metadata_sync(video_id):
+    """Read flat related-track metadata only, never media files."""
+    if not _YT_ID.fullmatch(str(video_id or "")):
+        return []
+    import yt_dlp
+    opts = {"quiet": True, "no_warnings": True, "extract_flat": True,
+            "skip_download": True, "playlistend": 25, "socket_timeout": 4,
+            "retries": 0, "extractor_retries": 0}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}&list=RD{video_id}", download=False)
+    result = []
+    for position, row in enumerate((info or {}).get("entries") or []):
+        if not isinstance(row, dict):
+            continue
+        vid, title = row.get("id"), row.get("title")
+        seconds = parse_duration(row.get("duration"))
+        if not vid or not title or not seconds:
+            continue
+        result.append({"vidid": vid, "title": title,
+                       "channel": row.get("channel") or row.get("uploader") or "",
+                       "duration_sec": seconds, "duration_min": format_duration(seconds),
+                       "link": f"https://www.youtube.com/watch?v={vid}", "mix_pos": position})
+    return result
+
+
+async def _mix_metadata(video_id):
+    if not _YT_ID.fullmatch(str(video_id or "")):
+        return []
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(_mix_metadata_sync, video_id), timeout=10)
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        return []
+
+
 def _queries(chat_id, seed_title):
     anchors = _anchors.get(chat_id, [])
     anchor = anchors[-1]["title"] if anchors else seed_title
@@ -516,11 +568,11 @@ def _queries(chat_id, seed_title):
     qs = []
     for artist in artists[:3]:
         qs.append(" ".join(filter(None, [artist, lang, mood, "songs"])))
-    qs.extend([f"songs like {anchor}", f"{anchor} related music"])
+    # Do not search the exact seed title; it mostly returns reuploads.
     if artists and (lang or mood):
         qs.append(" ".join(filter(None, [artists[0], lang, mood, "music"])))
-    if lang and mood:
-        qs.append(f"{lang} {mood} songs")
+    if lang or mood:
+        qs.append(" ".join(filter(None, [lang, mood, "songs"])))
     # No random trending / remix / language fallback.
     return list(dict.fromkeys(qs))
 
@@ -550,15 +602,20 @@ async def get_autoplay_track(chat_id, last_title, last_vidid, max_retries=MAX_AU
         fresh = time.time() - state.get("ts", 0) < _POOL_TTL
         candidates = _rank_for_chat(state.get("items", []), chat_id) if fresh else []
         if not candidates:
+            anchors = _anchors.get(chat_id, [])
+            anchor_id = anchors[-1].get("vidid") if anchors else None
+            ids = list(dict.fromkeys(v for v in (last_vidid, anchor_id) if v and _YT_ID.fullmatch(str(v))))
             queries = _queries(chat_id, last_title)[:max(1, min(int(max_retries), 8))]
             raw = []
-            for i in range(0, len(queries), 3):
-                batches = await asyncio.gather(*(_search(q) for q in queries[i:i+3]))
-                for batch in batches:
+            # Classy-style related metadata plus artist/mood search in parallel.
+            batches = await asyncio.gather(*[_mix_metadata(v) for v in ids], *[_search(q) for q in queries[:3]])
+            for batch in batches:
+                raw.extend(batch)
+            candidates = _rank_for_chat(raw, chat_id)
+            if len(candidates) < 5 and len(queries) > 3:
+                for batch in await asyncio.gather(*[_search(q) for q in queries[3:]]):
                     raw.extend(batch)
                 candidates = _rank_for_chat(raw, chat_id)
-                if len(candidates) >= 5:
-                    break
             candidates = candidates[:_POOL_SIZE]
         if not candidates:
             record_autoplay_fail(chat_id)
