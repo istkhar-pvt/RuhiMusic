@@ -22,6 +22,7 @@ from IstkharMusic.utils.inline import (
     track_markup,
 )
 from IstkharMusic.utils.logger import play_logs
+from IstkharMusic.plugins.misc.sticker_hook import search_status
 from IstkharMusic.utils.stream.stream import stream
 from config import BANNED_USERS, lyrical
 
@@ -126,9 +127,13 @@ async def play_commnd(
     url,
     fplay,
 ):
-    mystic = await message.reply_text(
-        _["play_2"].format(channel) if channel else _["play_1"]
-    )
+    if channel or (message.reply_to_message and (
+        message.reply_to_message.audio or message.reply_to_message.voice
+        or message.reply_to_message.video or message.reply_to_message.document
+    )):
+        mystic = await message.reply_text(_["play_2"].format(channel) if channel else _["play_1"])
+    else:
+        mystic = await search_status(message, _["play_1"])
     plist_id = None
     slider = None
     plist_type = None
