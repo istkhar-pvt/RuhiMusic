@@ -302,6 +302,7 @@ class Call(PyTgCalls):
     async def change_stream(self, client: PyTgCalls, chat_id: int):
         check = db.get(chat_id)
         popped = None
+        _ap_msg = None
         loop = await get_loop(chat_id)
         try:
             if loop == 0:
@@ -318,16 +319,15 @@ class Call(PyTgCalls):
                     last_title = popped.get("title", "")
                     last_vidid = popped.get("vidid", "")
                     if last_title and last_vidid not in ("telegram", "soundcloud"):
-                        _ap_msg = None
                         try:
-                            _ap_msg = await app.send_message(orig_chat, "🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ғᴇᴛᴄʜɪɴɢ ɴᴇxᴛ sᴏɴɢ...</b>")
+                            _ap_msg = await app.send_message(orig_chat, "<blockquote>🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ғєᴛᴄʜɪηɢ ηєxᴛ sσηɢ...</b></blockquote>")
                         except Exception:
                             pass
                         next_track = await get_autoplay_track(chat_id, last_title, last_vidid)
                         if _ap_msg:
                             try:
                                 if next_track:
-                                    await _ap_msg.edit_text("🔁 <b>ᴀᴜᴛᴏᴘʟᴀʏ sᴋɪᴘ | ᴅᴏᴡɴʟᴏᴀᴅɪɴɢ...</b>")
+                                    await _ap_msg.edit_text("<blockquote>🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ᴅσᴡηʟσᴧᴅɪηɢ...</b></blockquote>")
                                 else:
                                     await _ap_msg.delete()
                             except Exception:
@@ -419,7 +419,13 @@ class Call(PyTgCalls):
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
         elif "vid_" in queued:
-            mystic = await app.send_message(original_chat_id, _["call_7"])
+            mystic = _ap_msg
+            if mystic is None:
+                status_text = (
+                    "<blockquote>🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ᴅσᴡηʟσᴧᴅɪηɢ...</b></blockquote>"
+                    if user == "ᴀᴜᴛᴏᴘʟᴀʏ" else _["call_7"]
+                )
+                mystic = await app.send_message(original_chat_id, status_text)
             try:
                 file_path, direct = await YouTube.download(
                     videoid,
@@ -435,12 +441,12 @@ class Call(PyTgCalls):
             try:
                 await self._play_on_assistant(client, chat_id, stream)
             except Exception:
-                return await app.send_message(
-                    original_chat_id,
-                    text=_["call_6"],
-                )
+                return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
             button = stream_markup(_, chat_id)
-            await mystic.delete()
+            try:
+                await mystic.delete()
+            except Exception:
+                pass
             run = await send_player_card(
                 chat_id=chat_id,
                 original_chat_id=original_chat_id,
