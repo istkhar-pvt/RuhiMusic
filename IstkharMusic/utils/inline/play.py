@@ -72,19 +72,19 @@ def player_more_markup(chat_id):
     buttons = [
         [
             colored_button(
-                text=f"♫ ΛυᴛσᴘʟΛʏ: {auto}",
+                text=f"♫ ᴧυᴛσᴘʟᴧʏ: {auto}",
                 callback_data=f"player_more auto|{chat_id}",
             ),
         ],
         [
             colored_button(
-                text=f"🖼 ᴛʜᴜᴍʙɴΛɪʟ: {thumb}",
+                text=f"🖼 ᴛʜυϻʙηᴧɪʟ: {thumb}",
                 callback_data=f"player_more thumb|{chat_id}",
             ),
         ],
         [
             colored_button(
-                text="ʙΛᴄᴋ ⟳",
+                text="ʙᴧᴄᴋ ⟳",
                 callback_data=f"player_more back|{chat_id}",
             ),
         ],
@@ -158,7 +158,7 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
         [
             colored_button(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
-            colored_button(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
+            colored_button(text="ϻσʀє", callback_data=f"player_more open|{chat_id}"),
             colored_button(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
         ],
         [
@@ -182,7 +182,7 @@ def stream_markup(_, chat_id):
         ],
         [
             colored_button(text="-20ˢ", callback_data=f"ADMIN SeekBack|{chat_id}"),
-            colored_button(text="мσʀє", callback_data=f"player_more open|{chat_id}"),
+            colored_button(text="ϻσʀє", callback_data=f"player_more open|{chat_id}"),
             colored_button(text="20ˢ+", callback_data=f"ADMIN SeekForward|{chat_id}"),
         ],
         [
