@@ -31,8 +31,8 @@ from IstkharMusic.utils.exceptions import AssistantErr
 from IstkharMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from IstkharMusic.utils.inline.play import stream_markup
 from IstkharMusic.utils.autoplay import get_autoplay_track, log_autoplay_started
-from IstkharMusic.utils.stream.autoclear import auto_clean, clear_queue_notice
-from IstkharMusic.utils.thumbnails import gen_thumb
+from IstkharMusic.utils.stream.autoclear import auto_clean, clear_queue_notice, _safe_delete
+from IstkharMusic.utils.thumbnails import prepare_player_thumb, cancel_player_thumb
 from IstkharMusic.utils.inline.play import send_player_card
 from strings import get_string
 
@@ -44,6 +44,7 @@ async def _clear_(chat_id: int):
     db[chat_id] = []
     for item in previous:
         await clear_queue_notice(item)
+        cancel_player_thumb(item)
     await remove_active_video_chat(chat_id)
     await remove_active_chat(chat_id)
 
@@ -383,6 +384,7 @@ class Call(PyTgCalls):
             db[chat_id][0]["speed_path"] = None
             db[chat_id][0]["speed"] = 1.0
         video = True if str(streamtype) == "video" else False
+        prepare_player_thumb(chat_id, playing_item)
         if "live_" in queued:
             n, link = await YouTube.video(videoid, True)
             if n == 0:
@@ -406,21 +408,11 @@ class Call(PyTgCalls):
                 check[0]["dur"],
                 user,
             )
-            if await is_thumb_enabled(chat_id):
-                img = await gen_thumb(videoid)
-                run = await app.send_photo(
-                    chat_id=original_chat_id,
-                    photo=img,
-                    caption=_cap,
-                    reply_markup=InlineKeyboardMarkup(button),
-                )
-            else:
-                run = await app.send_message(
-                    chat_id=original_chat_id,
-                    text=_cap,
-                    reply_markup=InlineKeyboardMarkup(button),
-                    disable_web_page_preview=True,
-                )
+            run = await send_player_card(
+                chat_id=chat_id, original_chat_id=original_chat_id,
+                videoid=videoid, caption=_cap,
+                reply_markup=InlineKeyboardMarkup(button),
+            )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
         elif "vid_" in queued:
@@ -451,10 +443,7 @@ class Call(PyTgCalls):
                 return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
             log_autoplay_started(chat_id, autoplay_item)
             button = stream_markup(_, chat_id)
-            try:
-                await mystic.delete()
-            except Exception:
-                pass
+            asyncio.create_task(_safe_delete(mystic))
             run = await send_player_card(
                 chat_id=chat_id,
                 original_chat_id=original_chat_id,
