@@ -27,3 +27,4 @@ youtube-search
 youtube-search-python
 py-yt-search
 six==1.17.0
+PyGithub>=2.5,<3
