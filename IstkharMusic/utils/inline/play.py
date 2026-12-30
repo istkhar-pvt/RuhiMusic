@@ -64,43 +64,34 @@ async def send_player_card(chat_id, original_chat_id, videoid, caption, reply_ma
     )
 
 
-def player_more_markup(chat_id):
+def player_more_markup(chat_id, progress=None):
+    from IstkharMusic.misc import db
     from IstkharMusic.utils.database import autoplay_cache, thumb_cache
 
-    auto = "ON ✅" if autoplay_cache.get(chat_id, False) else "OFF ❌"
-    thumb = "ON ✅" if thumb_cache.get(chat_id, True) else "OFF ❌"
+    auto = "✓" if autoplay_cache.get(chat_id, False) else "×"
+    thumb = "✓" if thumb_cache.get(chat_id, True) else "×"
+    item = (db.get(chat_id) or [{}])[0]
+    mute_label = "🔊" if item.get("muted") else "🔇"
     buttons = [
         [
-            colored_button(
-                text=f"♫ ᴧυᴛσᴘʟᴧʏ: {auto}",
-                callback_data=f"player_more auto|{chat_id}",
-            ),
+            colored_button(text=mute_label, callback_data=f"player_more mute|{chat_id}"),
+            colored_button(text="🔁", callback_data=f"player_more loop|{chat_id}"),
+            colored_button(text="⇄", callback_data=f"player_more shuffle|{chat_id}"),
+            colored_button(text="‣‣I", callback_data=f"player_more skip|{chat_id}"),
+            colored_button(text="☷", callback_data=f"player_more queue|{chat_id}"),
         ],
         [
-            colored_button(
-                text=f"🖼 ᴛʜυϻʙηᴧɪʟ: {thumb}",
-                callback_data=f"player_more thumb|{chat_id}",
-            ),
+            colored_button(text=f"♫ ᴧυᴛσᴘʟᴧʏ {auto}", callback_data=f"player_more auto|{chat_id}"),
+            colored_button(text=f"▣ ᴛʜυϻʙηᴧɪʟ {thumb}", callback_data=f"player_more thumb|{chat_id}"),
         ],
-        [
-            colored_button(
-                text="ʙᴧᴄᴋ ⟳",
-                callback_data=f"player_more back|{chat_id}",
-            ),
-        ],
+        [colored_button(text="ʙᴧᴄᴋ ⟳", callback_data=f"player_more back|{chat_id}")],
     ]
-    return _player_colors(buttons, chat_id)
+    if progress:
+        buttons.insert(0, progress)
+    return buttons
 
 
 def _player_colors(buttons, chat_id):
-    from IstkharMusic.misc import db
-
-    playing = db.get(chat_id)
-    if playing:
-        palette = playing[0].setdefault("button_colors", {})
-        for row in buttons:
-            for button in row:
-                button.style = palette.setdefault(button.callback_data, button.style)
     return buttons
 
 
@@ -112,9 +103,6 @@ def _player_more_open(chat_id):
 
 
 def stream_markup_timer(_, chat_id, played, dur):
-    if _player_more_open(chat_id):
-        return player_more_markup(chat_id)
-
     played_sec = time_to_seconds(played)
     duration_sec = time_to_seconds(dur)
 
@@ -165,6 +153,8 @@ def stream_markup_timer(_, chat_id, played, dur):
             colored_button(text=_["CLOSE_BUTTON"], callback_data="close"),
         ],
     ]
+    if _player_more_open(chat_id):
+        return player_more_markup(chat_id, buttons[0])
     return _player_colors(buttons, chat_id)
 
 
@@ -261,3 +251,4 @@ def slider_markup(_, videoid, user_id, query, query_type, channel, fplay):
         ],
     ]
     return buttons
+
