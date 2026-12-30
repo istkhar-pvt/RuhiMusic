@@ -201,3 +201,73 @@ async def gen_thumb(videoid, title=None, duration=None, channel=None, views=None
     except Exception as exc:
         print(f"Thumbnail render failed: {type(exc).__name__}")
         return YOUTUBE_IMG_URL
+
+
+
+# Prepare artwork while the song is still queued or loading, not after it starts.
+_PREFETCH_SLOTS = asyncio.Semaphore(2)
+
+
+async def _prepare_thumbnail(item):
+    try:
+        async with _PREFETCH_SLOTS:
+            photo = await gen_thumb(
+                item.get("vidid"), title=item.get("title"),
+                duration=item.get("dur"), channel=item.get("channel"),
+                views=item.get("views"), elapsed=0,
+            )
+            return photo.getvalue() if isinstance(photo, io.BytesIO) else photo
+    except Exception:
+        return None
+
+
+def prepare_player_thumb(chat_id, item):
+    from IstkharMusic.utils.database import thumb_cache
+
+    if not thumb_cache.get(chat_id, True) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", str(item.get("vidid") or "")):
+        return None
+    task = item.get("_thumb_task")
+    if task is None or task.cancelled():
+        task = asyncio.create_task(_prepare_thumbnail(item))
+        item["_thumb_task"] = task
+    return task
+
+
+def cancel_player_thumb(item):
+    if isinstance(item, dict):
+        task = item.pop("_thumb_task", None)
+        if task is not None and not task.done():
+            task.cancel()
+
+
+def _local_thumbnail(item):
+    card = _draw_neon_card(None, item.get("title"), item.get("dur"),
+                           item.get("channel"), item.get("views"), item.get("played", 0))
+    buf = io.BytesIO()
+    card.save(buf, format="JPEG", quality=85)
+    return buf.getvalue()
+
+
+def _photo_buffer(data):
+    if not isinstance(data, bytes):
+        return data
+    buffer = io.BytesIO(data)
+    buffer.name = "now-playing.jpg"
+    return buffer
+
+
+async def fast_player_thumb(chat_id, item):
+    task = prepare_player_thumb(chat_id, item)
+    if task is not None:
+        try:
+            # Do not let a slow cover request hold the playback panel.
+            data = await asyncio.wait_for(asyncio.shield(task), timeout=0.4)
+            if isinstance(data, bytes):
+                return _photo_buffer(data)
+        except (asyncio.TimeoutError, Exception):
+            pass
+    try:
+        # Same card style, but render immediately without a network image.
+        return _photo_buffer(await asyncio.wait_for(asyncio.to_thread(_local_thumbnail, item), 0.8))
+    except Exception:
+        return None
