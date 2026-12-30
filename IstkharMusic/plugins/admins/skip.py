@@ -1,3 +1,4 @@
+import asyncio
 from pyrogram import filters
 from pyrogram.types import InlineKeyboardMarkup, Message
 
@@ -11,6 +12,7 @@ from IstkharMusic.utils.decorators import AdminRightsCheck
 from IstkharMusic.utils.inline import close_markup, stream_markup
 from IstkharMusic.utils.stream.autoclear import auto_clean, clear_queue_notice
 from IstkharMusic.utils.inline.play import send_player_card
+from IstkharMusic.utils.thumbnails import prepare_player_thumb
 from config import BANNED_USERS
 
 # The shared transition guard is used when available; otherwise serialize commands locally.
@@ -120,6 +122,7 @@ async def _skip_locked(message, _, chat_id):
         video = streamtype == "video"
         duration = next_item.get("old_dur") or next_item["dur"]
         source = queued
+        prepare_player_thumb(chat_id, next_item)
         if "live_" in queued:
             n, source = await YouTube.video(videoid, True)
             if n == 0 or not source:
@@ -158,7 +161,7 @@ async def _skip_locked(message, _, chat_id):
         log_autoplay_started(chat_id, next_item)
         for item in removed:
             await auto_clean(item)
-        await clear_status()
+        asyncio.create_task(clear_status())
     except Exception as exc:
         print(f"Skip transition failed: {type(exc).__name__}")
         await status(_["call_6"])
