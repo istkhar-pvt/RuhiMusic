@@ -144,16 +144,69 @@ def _tokens(text: str) -> set:
     }
 
 
-def song_key(title: str) -> str:
-    """Track identity with credit and upload noise removed."""
+def _meta_parts(title: str) -> list:
     title = unicodedata.normalize("NFKC", title or "")
-    primary = re.split(r"\s*[|•]\s*|\s+[-–—:]\s+|\s+[Il]\s+", title, maxsplit=1)[0]
-    primary = _norm(primary)
+    return [p.strip() for p in re.split(r"\s*[|•]\s*|\s+[Il]\s+", title) if p.strip()]
+
+
+def _clean_title(part: str) -> str:
     aliases = {"ishk": "ishq", "isq": "ishq", "ishqu": "ishq", "pyaar": "pyar"}
     extra = {"status", "edit", "extended", "reupload", "reuploaded", "fresh",
              "sped", "up", "slow", "whatsapp", "cover", "karaoke", "yt"}
-    return " ".join(aliases.get(w, w) for w in primary.split()
+    return " ".join(aliases.get(w, w) for w in _norm(part).split()
                     if w not in _NOISE_WORDS and w not in extra and not w.isdigit())
+
+
+def _credit_name(part: str) -> bool:
+    part = _norm(part)
+    return bool(part and any(
+        re.fullmatch(rx, part, re.I) and part != lang
+        for lang, (rx, _) in _LANGS.items()
+    ))
+
+
+def _title_and_artist(title: str, channel: str = "") -> tuple:
+    parts = _meta_parts(title)
+    first = parts[0] if parts else ""
+    pair = re.split(r"\s+[-–—:]\s+", first, maxsplit=1)
+    if len(pair) == 1:
+        return first, ""
+    left, right = pair
+    channel_key = _norm(re.sub(r"\s*-\s*topic$", "", channel or "", flags=re.I))
+    lkey, rkey = _norm(left), _norm(right)
+    # Channel and known artist credits disambiguate both Artist - Song and Song - Artist.
+    if channel_key and lkey == channel_key or _credit_name(left):
+        return right, left
+    if channel_key and rkey == channel_key or _credit_name(right):
+        return left, right
+    # Main title convention: short artist prefix followed by a longer song name.
+    if len(lkey.split()) == 1 and len(rkey.split()) >= 2 and len(parts) > 1:
+        return right, left
+    if len(rkey.split()) == 1 and len(lkey.split()) >= 2:
+        return left, right
+    if len(lkey.split()) <= 2 and len(rkey.split()) >= 3 and len(parts) > 1:
+        return right, left
+    return left, ""
+
+
+def song_key(title: str, channel: str = "") -> str:
+    """Ignore the artist prefix and credits/album suffix when identifying a track."""
+    track, _ = _title_and_artist(title, channel)
+    return _clean_title(track)
+
+
+def _head_keys(title: str) -> set:
+    parts = _meta_parts(title)
+    if not parts:
+        return set()
+    return {k for part in re.split(r"\\s+[-–—:]\\s+", parts[0], maxsplit=1)
+            if (k := _clean_title(part))}
+
+
+def _secondary_keys(title: str) -> set:
+    # A title in a pipe-separated album/credit suffix is not a recommendation seed.
+    return {key for part in _meta_parts(title)[1:]
+            if (key := _clean_title(part)) and len(key.split()) >= 2}
 
 
 def parse_duration(value) -> int:
@@ -281,7 +334,7 @@ def note_played(chat_id: int, title: str, vidid: str = None, by: str = "",
     remember_played(chat_id, vidid)
     if vidid and _YT_ID.match(str(vidid)):
         _last_yt[chat_id] = {"vidid": vidid, "title": title}
-    key = song_key(title)
+    key = song_key(title, channel)
     if key:
         titles = _played_titles.setdefault(chat_id, [])
         if key in titles:
@@ -297,7 +350,7 @@ def note_played(chat_id: int, title: str, vidid: str = None, by: str = "",
     anchors = _anchors.setdefault(chat_id, [])
     anchors[:] = [a for a in anchors if a["vidid"] != vidid or not vidid]
     anchors.append({"vidid": vidid, "title": title, "seconds": seconds,
-                    "profile": analyze(title, channel)})
+                    "channel": channel, "profile": analyze(title, channel)})
     if len(anchors) > _ANCHOR_LIMIT:
         del anchors[: len(anchors) - _ANCHOR_LIMIT]
     _pool.pop(chat_id, None)  # new taste -> rebuild candidate pool
@@ -421,14 +474,18 @@ def rank_candidates(cands: list, chat_id: int) -> list:
 
     played_ids = set(_played_ids.get(chat_id, []))
     known_keys = list(_played_titles.get(chat_id, []))
+    # Reject album/credit titles that occurred in the anchor metadata, not just reuploads.
+    secondary_keys = set().union(*(_secondary_keys(a["title"]) for a in anchors)) if anchors else set()
 
     seen_ids, seen_keys, scored = set(), [], []
     for c in cands:
         vid = c.get("vidid")
         if not vid or vid in seen_ids or vid in played_ids:
             continue
-        key = song_key(c.get("title", ""))
-        if _is_dup(key, known_keys) or _is_dup(key, seen_keys):
+        key = song_key(c.get("title", ""), c.get("channel", ""))
+        if not key or key in secondary_keys or _is_dup(key, known_keys) or _is_dup(key, seen_keys):
+            continue
+        if any(_is_dup(alias, known_keys) for alias in _head_keys(c.get("title", "")) if alias != key):
             continue
         s = score_candidate(c, vibe, chat_id, anchor_secs)
         if s is None:
@@ -474,26 +531,27 @@ _CREDIT_NOISE = re.compile(r"\b(official|video|lyrics?|lyrical|audio|full|music|
                           r"sad|hits?|jukebox|records?|presents|visuali[sz]er|hd|4k)\b", re.I)
 
 def _artist_names(title, channel=""):
-    credits = []
+    track, prefix = _title_and_artist(title, channel)
+    credits = [prefix] if prefix else []
+    # Prefer recognized names and actual artist channels; don't treat album/film
+    # names in arbitrary pipe-separated credits as artists.
     for lang, (rx, _) in _LANGS.items():
         for hit in re.findall(rx, title or "", re.I):
             if hit.lower() != lang and not hit.lower().endswith(("music", "wood")):
                 credits.append(hit)
-    parts = re.split(r"\s*[|•]\s*|\s+[-–—]\s+|(?<=\))\s+I\s+", title or "")
-    if len(parts) > 1:
-        for part in parts[1:4]:
-            for name in re.split(r"\s*[,/&]\s*|\s+(?:feat\.?|ft\.?|x)\s+", part, flags=re.I):
-                name = name.strip()
-                if 1 <= len(name.split()) <= 4 and len(name) >= 3 and not _CREDIT_NOISE.search(name) and not any(c.isdigit() for c in name):
-                    credits.append(name)
     if channel and " - topic" in channel.lower():
         credits.insert(0, re.sub(r"\s*-\s*topic$", "", channel, flags=re.I).strip())
     result = []
-    for c in credits:
-        n = _norm(c)
-        if n and n not in {_norm(x) for x in result}:
-            result.append(c)
+    song = _clean_title(track)
+    secondary = _secondary_keys(title)
+    for credit in credits:
+        norm = _norm(credit)
+        if norm and _clean_title(credit) != song and not (
+            _clean_title(credit) in secondary and not _credit_name(credit)
+        ) and norm not in {_norm(x) for x in result}:
+            result.append(credit)
     return result[:4]
+
 
 def _artist_affinity(candidate, anchor):
     target = _norm(f"{candidate.get('title', '')} {candidate.get('channel', '')}")
@@ -564,7 +622,7 @@ def _queries(chat_id, seed_title):
     lang = vibe.get("lang") or ""
     tags = vibe.get("tags", set())
     mood = next((x for x in ("sad", "romantic", "party", "devotional", "lofi", "slowed", "remix", "rap", "retro", "ghazal", "acoustic") if x in tags), "")
-    artists = _artist_names(anchor)
+    artists = _artist_names(anchor, anchors[-1].get("channel", "") if anchors else "")
     qs = []
     for artist in artists[:3]:
         qs.append(" ".join(filter(None, [artist, lang, mood, "songs"])))
@@ -578,7 +636,7 @@ def _queries(chat_id, seed_title):
 
 def _rank_for_chat(candidates, chat_id):
     anchors = _anchors.get(chat_id, [])
-    artists = _artist_names(anchors[-1]["title"]) if anchors else []
+    artists = _artist_names(anchors[-1]["title"], anchors[-1].get("channel", "")) if anchors else []
     ranked = rank_candidates(candidates, chat_id)
     for c in ranked:
         c["score"] += _artist_affinity(c, artists)
@@ -624,7 +682,7 @@ async def get_autoplay_track(chat_id, last_title, last_vidid, max_retries=MAX_AU
         selected.append(pick["vidid"])
         del selected[:-_HISTORY_LIMIT]
         remember_played(chat_id, pick["vidid"])
-        key = song_key(pick["title"])
+        key = song_key(pick["title"], pick.get("channel", ""))
         titles = _played_titles.setdefault(chat_id, [])
         titles.append(key)
         del titles[:-_TITLE_HISTORY_LIMIT]
