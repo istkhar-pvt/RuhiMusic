@@ -152,15 +152,12 @@ async def player_more_callback(_, query: CallbackQuery):
             await _notice(query.message.chat.id, notice)
 
 
-@app.on_callback_query(filters.regex(r"^queue_action (game|skip)\|-?\d+$") & ~BANNED_USERS)
+@app.on_callback_query(filters.regex(r"^queue_action (skip)\|-?\d+$") & ~BANNED_USERS)
 async def queue_action_callback(_, query: CallbackQuery):
     action, chat = query.data.split(None, 1)[1].split("|", 1)
     chat_id = int(chat)
     if not query.message:
         return await query.answer()
-    if action == "game":
-        await query.answer()
-        return await _notice(query.message.chat.id, f"🎲 <b>ᴅɪᴄᴇ ʀᴏʟʟ</b> — {random.randint(1, 6)}")
     if not await _is_admin_or_sudo(chat_id, query.from_user.id):
         return await query.answer("ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ sᴋɪᴘ.", show_alert=True)
     if not db.get(chat_id):
