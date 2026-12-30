@@ -204,7 +204,7 @@ async def gitupload(client, message):
     if not config:
         return await message.reply_text("<blockquote>⚠️ ᴄσηғɪɢ єxᴘɪʀєᴅ. υsє /gitconfig.</blockquote>")
     repo_name = message.command[1]
-    visibility = message.command[2].lower() if len(message.command) >= 3 else "private"
+    visibility = message.command[2].lower() if len(message.command) >= 3 else "public"
     branch = message.command[3] if len(message.command) >= 4 else "main"
     if visibility not in ("public", "private"):
         return await message.reply_text("⚠️ υsє <code>private</code> σʀ <code>public</code>.")
