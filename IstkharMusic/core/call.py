@@ -30,7 +30,7 @@ from IstkharMusic.utils.database import (
 from IstkharMusic.utils.exceptions import AssistantErr
 from IstkharMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from IstkharMusic.utils.inline.play import stream_markup
-from IstkharMusic.utils.autoplay import get_autoplay_track
+from IstkharMusic.utils.autoplay import get_autoplay_track, log_autoplay_started
 from IstkharMusic.utils.stream.autoclear import auto_clean
 from IstkharMusic.utils.thumbnails import gen_thumb
 from IstkharMusic.utils.inline.play import send_player_card
@@ -438,10 +438,12 @@ class Call(PyTgCalls):
                     _["call_6"], disable_web_page_preview=True
                 )
             stream = self._build_stream(file_path, video=video)
+            autoplay_item = check[0]
             try:
                 await self._play_on_assistant(client, chat_id, stream)
             except Exception:
                 return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
+            log_autoplay_started(chat_id, autoplay_item)
             button = stream_markup(_, chat_id)
             try:
                 await mystic.delete()
