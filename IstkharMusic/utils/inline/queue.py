@@ -2,6 +2,7 @@ from typing import Union
 
 from pyrogram.types import InlineKeyboardMarkup
 from .extras import colored_button
+from config import OWNER_ID
 
 def queue_markup(
     _,
@@ -66,7 +67,7 @@ def queue_back_markup(_, CPLAY):
 
 def aq_markup(_, chat_id):
     return [
-        [colored_button(text="🎮 ᴘʟᴧʏ ɢᴧϻє", callback_data=f"queue_action game|{chat_id}")],
+        [colored_button(text="⌘ ᴅєᴠєʟσᴘєʀ", url=f"tg://user?id={OWNER_ID}")],
         [
             colored_button(text="🏛 ʙσᴛ-ɪηғσ", callback_data="bot_info_popup"),
             colored_button(text="sᴋɪᴘ ‣‣I", callback_data=f"queue_action skip|{chat_id}"),
