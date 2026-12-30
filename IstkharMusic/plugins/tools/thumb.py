@@ -23,12 +23,12 @@ def _thumb_markup() -> InlineKeyboardMarkup:
         [
             [
                 InlineKeyboardButton(
-                    text="ᴇɴᴀʙʟᴇ",
+                    text="єηᴧʙʟє",
                     callback_data="thumb_cb enable",
                     style=ButtonStyle.SUCCESS,
                 ),
                 InlineKeyboardButton(
-                    text="ᴅɪsᴀʙʟᴇ",
+                    text="ᴅɪsᴧʙʟє",
                     callback_data="thumb_cb disable",
                     style=ButtonStyle.SUCCESS,
                 ),
@@ -45,17 +45,17 @@ def _thumb_markup() -> InlineKeyboardMarkup:
 
 
 def _thumb_text(enabled: bool) -> str:
-    state = "ᴇɴᴀʙʟᴇᴅ ✅" if enabled else "ᴅɪsᴀʙʟᴇᴅ ❌"
+    state = "єηᴧʙʟєᴅ ✅" if enabled else "ᴅɪsᴧʙʟєᴅ ❌"
     return (
-        "🖼 <b>ᴛʜᴜᴍʙɴᴀɪʟ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>\n\n"
-        f"<b>ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs:</b> {state}\n\n"
-        "<b>ᴄʟɪᴄᴋ ᴏɴ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ\n"
-        "ᴄᴏɴᴛʀᴏʟ ᴛʜᴜᴍʙɴᴀɪʟ.</b>"
+        "🖼 <b>ᴛʜυϻʙηᴧɪʟ ϻᴧηᴧɢєϻєηᴛ</b>\n\n"
+        f"<b>ᴄυʀʀєηᴛ sᴛᴧᴛυs:</b> {state}\n\n"
+        "<b>ᴄʟɪᴄᴋ ση ᴛʜє ʙυᴛᴛσηs ʙєʟσᴡ ᴛσ\n"
+        "ᴄσηᴛʀσʟ ᴛʜυϻʙηᴧɪʟ.</b>"
     )
 
 
 async def _announce_thumb(chat_id: int, user, enabled: bool):
-    badge = "✅ <b>ᴛʜᴜᴍʙɴᴀɪʟ ᴇɴᴀʙʟᴇᴅ</b>" if enabled else "❌ <b>ᴛʜᴜᴍʙɴᴀɪʟ ᴅɪsᴀʙʟᴇᴅ</b>"
+    badge = "✅ <b>ᴛʜυϻʙηᴧɪʟ єηᴧʙʟєᴅ</b>" if enabled else "❌ <b>ᴛʜυϻʙηᴧɪʟ ᴅɪsᴧʙʟєᴅ</b>"
     msg = (
         f"<blockquote>{badge}\n"
         f"👤 <b>ʙʏ :</b> {user.mention} (<code>{user.id}</code>)</blockquote>"
@@ -98,30 +98,30 @@ async def thumb_callback(_, query: CallbackQuery):
         return await query.answer()
 
     if not await _is_admin_or_sudo(chat_id, user.id):
-        return await query.answer("» ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴛʜɪs.", show_alert=True)
+        return await query.answer("» σηʟʏ ɢʀσυᴘ ᴧᴅϻɪηs ᴄᴧη ᴄʜᴧηɢє ᴛʜɪs.", show_alert=True)
 
     if action == "toggle":
         current = await is_thumb_enabled(chat_id)
         if current:
             await thumb_off(chat_id)
             enabled = False
-            await query.answer("» ᴛʜᴜᴍʙɴᴀɪʟ ᴅɪsᴀʙʟᴇᴅ ❌", show_alert=True)
+            await query.answer("» ᴛʜυϻʙηᴧɪʟ ᴅɪsᴧʙʟєᴅ ❌", show_alert=True)
         else:
             await thumb_on(chat_id)
             enabled = True
-            await query.answer("» ᴛʜᴜᴍʙɴᴀɪʟ ᴇɴᴀʙʟᴇᴅ ✅", show_alert=True)
+            await query.answer("» ᴛʜυϻʙηᴧɪʟ єηᴧʙʟєᴅ ✅", show_alert=True)
         await _announce_thumb(chat_id, user, enabled)
         return
 
     if action == "enable":
         await thumb_on(chat_id)
         enabled = True
-        await query.answer("» ᴛʜᴜᴍʙɴᴀɪʟ ᴇɴᴀʙʟᴇᴅ ✅")
+        await query.answer("» ᴛʜυϻʙηᴧɪʟ єηᴧʙʟєᴅ ✅")
         await _announce_thumb(chat_id, user, True)
     elif action == "disable":
         await thumb_off(chat_id)
         enabled = False
-        await query.answer("» ᴛʜᴜᴍʙɴᴀɪʟ ᴅɪsᴀʙʟᴇᴅ ❌")
+        await query.answer("» ᴛʜυϻʙηᴧɪʟ ᴅɪsᴧʙʟєᴅ ❌")
         await _announce_thumb(chat_id, user, False)
     else:
         return await query.answer()
