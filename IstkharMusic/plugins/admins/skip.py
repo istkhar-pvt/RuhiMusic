@@ -82,7 +82,7 @@ async def _skip_locked(message, _, chat_id):
             last_title = current.get("title", "")
             last_vidid = current.get("vidid", "")
             if last_title and last_vidid not in ("telegram", "soundcloud"):
-                await status("🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ғєᴛᴄʜɪηɢ ηєxᴛ sσηɢ...</b>")
+                await status("<blockquote>🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ғєᴛᴄʜɪηɢ ηєxᴛ sσηɢ...</b></blockquote>")
                 next_track = await get_autoplay_track(chat_id, last_title, last_vidid)
                 if not still_current():
                     return await clear_status()
@@ -126,7 +126,7 @@ async def _skip_locked(message, _, chat_id):
                 raise ValueError("Live source unavailable")
         elif "vid_" in queued:
             await status(
-                "🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ᴅσᴡηʟσᴧᴅɪηɢ...</b>"
+                "<blockquote>🔁 <b>ᴧυᴛσᴘʟᴧʏ sᴋɪᴘ | ᴅσᴡηʟσᴧᴅɪηɢ...</b></blockquote>"
                 if next_item.get("by") == "ᴀᴜᴛᴏᴘʟᴀʏ" else _["call_7"]
             )
             source, direct = await YouTube.download(
