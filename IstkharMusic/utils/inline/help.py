@@ -30,7 +30,7 @@ def help_pannel(_, START: Union[bool, int] = None):
                 colored_button(text=_["H_B_6"], callback_data="help_callback hb4"),
             ],
             [
-                colored_button(text="Λɪ ᴍσσᴅ", callback_data="help_callback hb22"),
+                colored_button(text="ᴧɪ ϻσσᴅ", callback_data="help_callback hb22"),
                 colored_button(text=_["H_B_8"], callback_data="help_callback hb21"),
                 colored_button(text=_["H_B_9"], callback_data="help_callback hb10"),
             ],
