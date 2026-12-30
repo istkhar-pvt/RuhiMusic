@@ -9,7 +9,7 @@ from IstkharMusic.utils.autoplay import get_autoplay_track, log_autoplay_started
 from IstkharMusic.utils.database import get_loop, is_autoplay, is_thumb_enabled
 from IstkharMusic.utils.decorators import AdminRightsCheck
 from IstkharMusic.utils.inline import close_markup, stream_markup
-from IstkharMusic.utils.stream.autoclear import auto_clean
+from IstkharMusic.utils.stream.autoclear import auto_clean, clear_queue_notice
 from IstkharMusic.utils.inline.play import send_player_card
 from config import BANNED_USERS
 
@@ -154,6 +154,7 @@ async def _skip_locked(message, _, chat_id):
             next_item["seconds"] = next_item["old_second"]
             next_item["speed_path"] = None
             next_item["speed"] = 1.0
+        await clear_queue_notice(next_item)
         log_autoplay_started(chat_id, next_item)
         for item in removed:
             await auto_clean(item)
