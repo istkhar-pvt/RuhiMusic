@@ -38,7 +38,7 @@ async def stats_global(client, message: Message, _):
     markup = stats_buttons(_, is_sudo)
     
     await message.reply_photo(
-        photo=config.STATS_IMG_URL,
+        photo=config.rotating_image("stats"),
         caption=_["gstats_2"].format(app.mention),
         reply_markup=markup,
     )
@@ -51,8 +51,8 @@ async def home_stats(client, CallbackQuery, _):
     is_sudo = CallbackQuery.from_user.id in SUDOERS
     markup = stats_buttons(_, is_sudo)
     
-    await CallbackQuery.edit_message_text(
-        text=_["gstats_2"].format(app.mention),
+    await CallbackQuery.edit_message_media(
+        media=InputMediaPhoto(media=config.rotating_image("stats"), caption=_["gstats_2"].format(app.mention)),
         reply_markup=markup,
     )
 
@@ -80,12 +80,12 @@ async def overall_stats(client, CallbackQuery, _):
         config.DURATION_LIMIT_MIN,
         await is_autoleave(),
     )
-    media = InputMediaPhoto(media=config.STATS_IMG_URL, caption=text)
+    media = InputMediaPhoto(media=config.rotating_image("stats"), caption=text)
     try:
         await CallbackQuery.edit_message_media(media=media, reply_markup=markup)
     except MessageIdInvalid:
         await CallbackQuery.message.reply_photo(
-            photo=config.STATS_IMG_URL, caption=text, reply_markup=markup
+            photo=config.rotating_image("stats"), caption=text, reply_markup=markup
         )
 @app.on_callback_query(filters.regex("bot_stats_sudo"))
 @languageCB
@@ -151,10 +151,10 @@ async def bot_stats(client, CallbackQuery, _):
         collections,
         objects,
     )
-    media = InputMediaPhoto(media=config.STATS_IMG_URL, caption=text)  
+    media = InputMediaPhoto(media=config.rotating_image("stats"), caption=text)  
     try:
         await CallbackQuery.edit_message_media(media=media, reply_markup=markup)
     except MessageIdInvalid:
         await CallbackQuery.message.reply_photo(
-            photo=config.STATS_IMG_URL, caption=text, reply_markup=markup
+            photo=config.rotating_image("stats"), caption=text, reply_markup=markup
 )
