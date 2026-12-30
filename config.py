@@ -97,6 +97,31 @@ _PLAYLIST_URLS = getenv(
 ).split()
 PLAYLIST_IMG_URL = _rand.choice(_PLAYLIST_URLS) if _PLAYLIST_URLS else "https://files.catbox.moe/6r97s4.jpg"
 STATS_IMG_URL = getenv("STATS_IMG_URL", "https://files.catbox.moe/6r97s4.jpg")
+
+# Shared Railway image pool: whitespace or comma-separated HTTPS URLs.
+_CATBOX_IMAGES = tuple(dict.fromkeys(
+    url for url in re.split(r"[\s,]+", getenv("CATBOX_IMAGES", getenv("_CATBOX_IMAGES", "")))
+    if url.startswith("https://")
+))
+_IMAGE_BAGS = {}
+_LAST_IMAGE = {}
+
+
+def rotating_image(kind):
+    """Cycle a shuffled pool per panel, without consecutive repeats."""
+    fallback = {"start": START_IMG_URL, "ping": PING_IMG_URL, "stats": STATS_IMG_URL}[kind]
+    if not _CATBOX_IMAGES:
+        return fallback
+    bag = _IMAGE_BAGS.setdefault(kind, [])
+    if not bag:
+        bag.extend(_CATBOX_IMAGES)
+        _rand.shuffle(bag)
+        if len(bag) > 1 and bag[-1] == _LAST_IMAGE.get(kind):
+            bag[-1], bag[0] = bag[0], bag[-1]
+    image = bag.pop()
+    _LAST_IMAGE[kind] = image
+    return image
+
 TELEGRAM_AUDIO_URL = getenv("TELEGRAM_AUDIO_URL", "https://files.catbox.moe/6f5azl.jpg")
 TELEGRAM_VIDEO_URL = getenv("TELEGRAM_VIDEO_URL", "https://files.catbox.moe/6r97s4.jpg")
 STREAM_IMG_URL = getenv("STREAM_IMG_URL", "https://files.catbox.moe/6r97s4.jpg")
