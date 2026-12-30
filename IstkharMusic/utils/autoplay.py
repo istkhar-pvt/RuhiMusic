@@ -632,3 +632,46 @@ async def get_autoplay_track(chat_id, last_title, last_vidid, max_retries=MAX_AU
         _pool[chat_id] = {"ts": time.time(), "items": [c for c in candidates if c["vidid"] != pick["vidid"]]}
         reset_autoplay_fail(chat_id)
         return dict(pick, dur=pick["duration_min"], seconds=pick["duration_sec"])
+
+
+
+def log_autoplay_started(chat_id, item):
+    """Schedule a single logger notice after the call accepted an autoplay track."""
+    if item.get("by") != AUTOPLAY_MARK or item.get("_autoplay_logged"):
+        return
+    item["_autoplay_logged"] = True
+    asyncio.create_task(_send_autoplay_log(chat_id, dict(item)))
+
+
+async def _send_autoplay_log(chat_id, item):
+    from html import escape
+    from config import LOGGER_ID
+    from IstkharMusic import app
+
+    if not LOGGER_ID:
+        return
+    origin = item.get("chat_id") or chat_id
+    try:
+        group = await app.get_chat(origin)
+        name = group.title or str(origin)
+    except Exception:
+        name = str(origin)
+    title = escape(str(item.get("title") or "Unknown")[:250])
+    duration = escape(str(item.get("dur") or "Unknown"))
+    chat_title = escape(str(name)[:150])
+    text = (
+        "#𝗔𝗨𝗧𝗢𝗣𝗟𝗔𝗬_𝗟𝗢𝗚\n\n"
+        "<blockquote><b>♫ ᴧυᴛσᴘʟᴧʏ ᴛʀᴧᴄᴋ sᴛᴧʀᴛєᴅ</b></blockquote>\n"
+        "<blockquote>"
+        f"🎵 <b>ᴛɪᴛʟє :</b> {title}\n"
+        f"⌛ <b>ᴅυʀᴧᴛɪση :</b> {duration}\n"
+        f"◎ <b>ᴄʜᴧᴛ :</b> {chat_title}\n"
+        f"◎ <b>ᴄʜᴧᴛ ɪᴅ :</b> <code>{origin}</code>\n"
+        "👤 <b>ʙʏ :</b> ᴀᴜᴛᴏᴘʟᴀʏ"
+        "</blockquote>"
+    )
+    try:
+        await app.send_message(LOGGER_ID, text, disable_web_page_preview=True)
+    except Exception:
+        # A logger error/FloodWait must not interrupt the voice-chat stream.
+        pass
