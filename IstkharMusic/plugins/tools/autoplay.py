@@ -23,12 +23,12 @@ def _autoplay_markup() -> InlineKeyboardMarkup:
         [
             [
                 InlineKeyboardButton(
-                    text="ᴇɴᴀʙʟᴇ",
+                    text="єηᴧʙʟє",
                     callback_data="autoplay_cb enable",
                     style=ButtonStyle.SUCCESS,
                 ),
                 InlineKeyboardButton(
-                    text="ᴅɪsᴀʙʟᴇ",
+                    text="ᴅɪsᴧʙʟє",
                     callback_data="autoplay_cb disable",
                     style=ButtonStyle.SUCCESS,
                 ),
@@ -45,21 +45,21 @@ def _autoplay_markup() -> InlineKeyboardMarkup:
 
 
 def _autoplay_text(enabled: bool) -> str:
-    state = "ᴇɴᴀʙʟᴇᴅ ✅" if enabled else "ᴅɪsᴀʙʟᴇᴅ ❌"
+    state = "єηᴧʙʟєᴅ ✅" if enabled else "ᴅɪsᴧʙʟєᴅ ❌"
     return (
-        "💮 <b>ᴀᴜᴛᴏᴘʟᴀʏ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>\n\n"
-        f"<b>ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs:</b> {state}\n\n"
-        "<b>ᴄʟɪᴄᴋ ᴏɴ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ\n"
-        "ᴄᴏɴᴛʀᴏʟ ᴀᴜᴛᴏᴘʟᴀʏ.</b>"
+        "💮 <b>ᴧυᴛσᴘʟᴧʏ ϻᴧηᴧɢєϻєηᴛ</b>\n\n"
+        f"<b>ᴄυʀʀєηᴛ sᴛᴧᴛυs:</b> {state}\n\n"
+        "<b>ᴄʟɪᴄᴋ ση ᴛʜє ʙυᴛᴛσηs ʙєʟσᴡ ᴛσ\n"
+        "ᴄσηᴛʀσʟ ᴧυᴛσᴘʟᴧʏ.</b>"
     )
 
 
 async def _announce_autoplay(chat_id: int, user, enabled: bool):
-    badge = "✅ <b>ᴀᴜᴛᴏᴘʟᴀʏ ᴇɴᴀʙʟᴇᴅ</b>" if enabled else "❌ <b>ᴀᴜᴛᴏᴘʟᴀʏ ᴅɪsᴀʙʟᴇᴅ</b>"
+    badge = "✅ <b>ᴧυᴛσᴘʟᴧʏ єηᴧʙʟєᴅ</b>" if enabled else "❌ <b>ᴧυᴛσᴘʟᴧʏ ᴅɪsᴧʙʟєᴅ</b>"
     detail = (
-        "ɴᴇxᴛ ʀᴇʟᴀᴛᴇᴅ sᴏɴɢ ᴀᴜᴛᴏᴍᴀᴛɪᴄᴀʟʟʏ ᴘʟᴀʏ ʜᴏɢᴀ."
+        "ηєxᴛ ʀєʟᴧᴛєᴅ sσηɢ ᴧυᴛσϻᴧᴛɪᴄᴧʟʟʏ ᴘʟᴧʏ ʜσɢᴧ."
         if enabled
-        else "ᴀᴜᴛᴏᴘʟᴀʏ ᴀʙ ʙᴀɴᴅ ᴋᴀʀ ᴅɪʏᴀ ɢᴀʏᴀ ʜᴀɪ."
+        else "ᴧυᴛσᴘʟᴧʏ ᴧʙ ʙᴧηᴅ ᴋᴧʀ ᴅɪʏᴧ ɢᴧʏᴧ ʜᴧɪ."
     )
     msg = (
         f"<blockquote>{badge}\n"
@@ -77,12 +77,12 @@ async def _announce_autoplay(chat_id: int, user, enabled: bool):
         chat_title = chat.title or "Unknown Group"
     except Exception:
         chat_title = "Unknown Group"
-    status_tag = "ᴇɴᴀʙʟᴇᴅ ✅" if enabled else "ᴅɪsᴀʙʟᴇᴅ ❌"
+    status_tag = "єηᴧʙʟєᴅ ✅" if enabled else "ᴅɪsᴧʙʟєᴅ ❌"
     log_text = (
         "#𝗔𝗨𝗧𝗢𝗣𝗟𝗔𝗬_𝗟𝗢𝗚\n\n"
-        f"◎ <b>ᴄʜᴀᴛ :</b> {chat_title}\n"
-        f"◎ <b>ᴄʜᴀᴛ ɪᴅ :</b> <code>{chat_id}</code>\n"
-        f"◎ <b>sᴛᴀᴛᴜs :</b> {status_tag}\n"
+        f"◎ <b>ᴄʜᴧᴛ :</b> {chat_title}\n"
+        f"◎ <b>ᴄʜᴧᴛ ɪᴅ :</b> <code>{chat_id}</code>\n"
+        f"◎ <b>sᴛᴧᴛυs :</b> {status_tag}\n"
         f"◎ <b>ʙʏ :</b> {user.mention} (<code>{user.id}</code>)"
     )
     try:
@@ -122,30 +122,30 @@ async def autoplay_callback(_, query: CallbackQuery):
         return await query.answer()
 
     if not await _is_admin_or_sudo(chat_id, user.id):
-        return await query.answer("» ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴛʜɪs.", show_alert=True)
+        return await query.answer("» σηʟʏ ɢʀσυᴘ ᴧᴅϻɪηs ᴄᴧη ᴄʜᴧηɢє ᴛʜɪs.", show_alert=True)
 
     if action == "toggle":
         current = await is_autoplay(chat_id)
         if current:
             await autoplay_off(chat_id)
             enabled = False
-            await query.answer("» ᴀᴜᴛᴏᴘʟᴀʏ ᴅɪsᴀʙʟᴇᴅ ❌", show_alert=True)
+            await query.answer("» ᴧυᴛσᴘʟᴧʏ ᴅɪsᴧʙʟєᴅ ❌", show_alert=True)
         else:
             await autoplay_on(chat_id)
             enabled = True
-            await query.answer("» ᴀᴜᴛᴏᴘʟᴀʏ ᴇɴᴀʙʟᴇᴅ ✅", show_alert=True)
+            await query.answer("» ᴧυᴛσᴘʟᴧʏ єηᴧʙʟєᴅ ✅", show_alert=True)
         await _announce_autoplay(chat_id, user, enabled)
         return
 
     if action == "enable":
         await autoplay_on(chat_id)
         enabled = True
-        await query.answer("» ᴀᴜᴛᴏᴘʟᴀʏ ᴇɴᴀʙʟᴇᴅ ✅")
+        await query.answer("» ᴧυᴛσᴘʟᴧʏ єηᴧʙʟєᴅ ✅")
         await _announce_autoplay(chat_id, user, True)
     elif action == "disable":
         await autoplay_off(chat_id)
         enabled = False
-        await query.answer("» ᴀᴜᴛᴏᴘʟᴀʏ ᴅɪsᴀʙʟᴇᴅ ❌")
+        await query.answer("» ᴧυᴛσᴘʟᴧʏ ᴅɪsᴧʙʟєᴅ ❌")
         await _announce_autoplay(chat_id, user, False)
     else:
         return await query.answer()
