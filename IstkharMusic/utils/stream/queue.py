@@ -4,6 +4,7 @@ from typing import Union
 from IstkharMusic.misc import db
 from IstkharMusic.utils.formatters import check_duration, seconds_to_min
 from config import autoclean, time_to_seconds
+from IstkharMusic.utils.thumbnails import prepare_player_thumb
 
 
 async def put_queue(
@@ -45,6 +46,7 @@ async def put_queue(
     else:
         db[chat_id].append(put)
     autoclean.append(file)
+    prepare_player_thumb(chat_id, put)
     return put
 
 
