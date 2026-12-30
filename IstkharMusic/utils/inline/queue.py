@@ -65,16 +65,11 @@ def queue_back_markup(_, CPLAY):
 
 
 def aq_markup(_, chat_id):
-    buttons = [
+    return [
+        [colored_button(text="🎮 ᴘʟᴧʏ ɢᴧϻє", callback_data=f"queue_action game|{chat_id}")],
         [
             colored_button(text="🏛 ʙσᴛ-ɪηғσ", callback_data="bot_info_popup"),
+            colored_button(text="sᴋɪᴘ ‣‣I", callback_data=f"queue_action skip|{chat_id}"),
         ],
-        [
-            colored_button(
-                    text=_["CLOSE_BUTTON"],
-                    callback_data="close",
-            ),
-        ],
+        [colored_button(text=_["CLOSE_BUTTON"], callback_data="close")],
     ]
-    return buttons
-
