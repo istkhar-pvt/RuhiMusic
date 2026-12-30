@@ -54,9 +54,9 @@ async def start_pm(client, message: Message, _):
                 await app.send_message(
                     chat_id=config.LOG_GROUP_ID,
                     text=(
-                        f"{message.from_user.mention} checked <b>sudo list</b>.\n\n"
-                        f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
-                        f"<b>Username:</b> @{message.from_user.username}"
+                        f"{message.from_user.mention} ᴄʜєᴄᴋєᴅ <b>sυᴅσ ʟɪsᴛ</b>.\n\n"
+                        f"<b>υsєʀ ɪᴅ:</b> <code>{message.from_user.id}</code>\n"
+                        f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}"
                     ),
                 )
             return
@@ -119,9 +119,9 @@ async def start_pm(client, message: Message, _):
         await app.send_message(
             chat_id=config.LOG_GROUP_ID,
             text=(
-                f"{message.from_user.mention} started the bot.\n\n"
-                f"<b>User ID:</b> <code>{message.from_user.id}</code>\n"
-                f"<b>Username:</b> @{message.from_user.username}"
+                f"{message.from_user.mention} sᴛᴧʀᴛєᴅ ᴛʜє ʙσᴛ.\n\n"
+                f"<b>υsєʀ ɪᴅ:</b> <code>{message.from_user.id}</code>\n"
+                f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}"
             ),
         )
 
@@ -151,43 +151,43 @@ async def start_gp(client, message: Message, _):
 async def api_console_cb(client, query: CallbackQuery):
     await query.message.edit_caption(
         caption="""
-🚀 **NEXGENBOTS API Console**
+🚀 **ηєxɢєηʙσᴛs ᴧᴘɪ ᴄσηsσʟє**
 
-Fast, reliable & developer-friendly API access.
-
-━━━━━━━━━━━━━━
-💰 **Pricing (Monthly)**
-
-🔓 **Free**
-• 5,000 API requests / day
-
-🚀 **Starter — ₹1**
-• 10,000 API requests / day
-
-⚡ **Standard — ₹2**
-• 15,000 API requests / day
-
-🔥 **Pro — ₹3**
-• 25,000 API requests / day
-
-🏢 **Business — ₹4**
-• 50,000 API requests / day
-
-🏆 **Enterprise — ₹5**
-• 100,000 API requests / day
-
-👑 **Ultra — ₹6**
-• 150,000 API requests / day
+ғᴧsᴛ, ʀєʟɪᴧʙʟє & ᴅєᴠєʟσᴘєʀ-ғʀɪєηᴅʟʏ ᴧᴘɪ ᴧᴄᴄєss.
 
 ━━━━━━━━━━━━━━
-⚡ **Features**
-• High-speed responses  
-• Stable uptime  
-• Fair rate-limits  
-• Dev-friendly  
+💰 **ᴘʀɪᴄɪηɢ (ϻσηᴛʜʟʏ)**
 
-🛒 **Buy / Manage API**
-Use the console below 👇
+🔓 **ғʀєє**
+• 5,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+🚀 **sᴛᴧʀᴛєʀ — ₹1**
+• 10,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+⚡ **sᴛᴧηᴅᴧʀᴅ — ₹2**
+• 15,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+🔥 **ᴘʀσ — ₹3**
+• 25,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+🏢 **ʙυsɪηєss — ₹4**
+• 50,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+🏆 **єηᴛєʀᴘʀɪsє — ₹5**
+• 100,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+👑 **υʟᴛʀᴧ — ₹6**
+• 150,000 ᴧᴘɪ ʀєǫυєsᴛs / ᴅᴧʏ
+
+━━━━━━━━━━━━━━
+⚡ **ғєᴧᴛυʀєs**
+• ʜɪɢʜ-sᴘєєᴅ ʀєsᴘσηsєs  
+• sᴛᴧʙʟє υᴘᴛɪϻє  
+• ғᴧɪʀ ʀᴧᴛє-ʟɪϻɪᴛs  
+• ᴅєᴠ-ғʀɪєηᴅʟʏ  
+
+🛒 **ʙυʏ / ϻᴧηᴧɢє ᴧᴘɪ**
+υsє ᴛʜє ᴄσηsσʟє ʙєʟσᴡ 👇
         """,
         parse_mode=ParseMode.MARKDOWN,
         reply_markup=InlineKeyboardMarkup(
