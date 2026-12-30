@@ -54,9 +54,9 @@ async def start_pm(client, message: Message, _):
                 await app.send_message(
                     chat_id=config.LOG_GROUP_ID,
                     text=(
-                        f"{message.from_user.mention} ᴄʜєᴄᴋєᴅ <b>sυᴅσ ʟɪsᴛ</b>.\n\n"
+                        f"<blockquote>{message.from_user.mention} ᴄʜєᴄᴋєᴅ <b>sυᴅσ ʟɪsᴛ</b>.\n"
                         f"<b>υsєʀ ɪᴅ:</b> <code>{message.from_user.id}</code>\n"
-                        f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}"
+                        f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}</blockquote>"
                     ),
                 )
             return
@@ -119,9 +119,9 @@ async def start_pm(client, message: Message, _):
         await app.send_message(
             chat_id=config.LOG_GROUP_ID,
             text=(
-                f"{message.from_user.mention} sᴛᴧʀᴛєᴅ ᴛʜє ʙσᴛ.\n\n"
+                f"<blockquote>{message.from_user.mention} sᴛᴧʀᴛєᴅ ᴛʜє ʙσᴛ.\n"
                 f"<b>υsєʀ ɪᴅ:</b> <code>{message.from_user.id}</code>\n"
-                f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}"
+                f"<b>υsєʀηᴧϻє:</b> @{message.from_user.username}</blockquote>"
             ),
         )
 
