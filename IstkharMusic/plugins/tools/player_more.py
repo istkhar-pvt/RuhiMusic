@@ -32,7 +32,7 @@ async def player_more_callback(_, query: CallbackQuery):
     if not mystic or mystic.id != query.message.id or mystic.chat.id != query.message.chat.id:
         return await query.answer("This player is no longer active.", show_alert=True)
     if not await _is_admin_or_sudo(chat_id, query.from_user.id):
-        return await query.answer("» ᴏɴʟʏ ɢʀᴏᴜᴘ ᴀᴅᴍɪɴs ᴄᴀɴ ᴜsᴇ ᴛʜɪs.", show_alert=True)
+        return await query.answer("» σηʟʏ ɢʀσυᴘ ᴧᴅϻɪηs ᴄᴧη υsє ᴛʜɪs.", show_alert=True)
 
     notice = None
     if action == "back":
