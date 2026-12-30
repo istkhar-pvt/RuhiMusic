@@ -23,6 +23,7 @@ from IstkharMusic.utils.inline import close_markup, stream_markup, stream_markup
 from IstkharMusic.utils.stream.autoclear import auto_clean
 from IstkharMusic.utils.thumbnails import gen_thumb
 from IstkharMusic.utils.inline.play import send_player_card
+from IstkharMusic.utils.inline.extras import temporary_reply
 from config import (
     BANNED_USERS,
     SOUNCLOUD_IMG_URL,
@@ -132,13 +133,16 @@ async def del_back_playlist(client, CallbackQuery, _):
                         return await CallbackQuery.answer(
                             _["admin_14"], show_alert=True
                         )
+    if command == "Skip":
+        from IstkharMusic.plugins.tools.player_more import skip_from_button
+        return await skip_from_button(CallbackQuery, chat_id, _)
     if command == "Pause":
         if not await is_music_playing(chat_id):
             return await CallbackQuery.answer(_["admin_1"], show_alert=True)
         await CallbackQuery.answer()
         await music_off(chat_id)
         await Istkhar.pause_stream(chat_id)
-        await CallbackQuery.message.reply_text(
+        await temporary_reply(CallbackQuery.message, 
             _["admin_2"].format(mention), reply_markup=close_markup(_)
         )
     elif command == "Resume":
@@ -147,14 +151,14 @@ async def del_back_playlist(client, CallbackQuery, _):
         await CallbackQuery.answer()
         await music_on(chat_id)
         await Istkhar.resume_stream(chat_id)
-        await CallbackQuery.message.reply_text(
+        await temporary_reply(CallbackQuery.message, 
             _["admin_4"].format(mention), reply_markup=close_markup(_)
         )
     elif command == "Stop" or command == "End":
         await CallbackQuery.answer()
         await Istkhar.stop_stream(chat_id)
         await set_loop(chat_id, 0)
-        await CallbackQuery.message.reply_text(
+        await temporary_reply(CallbackQuery.message, 
             _["admin_5"].format(mention), reply_markup=close_markup(_)
         )
         await CallbackQuery.message.delete()
@@ -208,7 +212,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                     await CallbackQuery.edit_message_text(
                         f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
                     )
-                    await CallbackQuery.message.reply_text(
+                    await temporary_reply(CallbackQuery.message, 
                         text=_["admin_6"].format(
                             mention, CallbackQuery.message.chat.title
                         ),
@@ -223,7 +227,7 @@ async def del_back_playlist(client, CallbackQuery, _):
                     await CallbackQuery.edit_message_text(
                         f"➻ sᴛʀᴇᴀᴍ sᴋɪᴩᴩᴇᴅ 🎄\n│ \n└ʙʏ : {mention} 🥀"
                     )
-                    await CallbackQuery.message.reply_text(
+                    await temporary_reply(CallbackQuery.message, 
                         text=_["admin_6"].format(
                             mention, CallbackQuery.message.chat.title
                         ),
@@ -252,7 +256,7 @@ async def del_back_playlist(client, CallbackQuery, _):
         if "live_" in queued:
             n, link = await YouTube.video(videoid, True)
             if n == 0:
-                return await CallbackQuery.message.reply_text(
+                return await temporary_reply(CallbackQuery.message, 
                     text=_["admin_7"].format(title),
                     reply_markup=close_markup(_),
                 )
@@ -263,7 +267,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             try:
                 await Istkhar.skip_stream(chat_id, link, video=status, image=image)
             except:
-                return await CallbackQuery.message.reply_text(_["call_6"])
+                return await temporary_reply(CallbackQuery.message, _["call_6"])
             button = stream_markup(_, chat_id)
             run = await send_player_card(
                 chat_id=chat_id,
@@ -282,7 +286,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             db[chat_id][0]["markup"] = "tg"
             await CallbackQuery.edit_message_text(txt, reply_markup=close_markup(_))
         elif "vid_" in queued:
-            mystic = await CallbackQuery.message.reply_text(
+            mystic = await temporary_reply(CallbackQuery.message, 
                 _["call_7"], disable_web_page_preview=True
             )
             try:
@@ -324,7 +328,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             try:
                 await Istkhar.skip_stream(chat_id, videoid, video=status)
             except:
-                return await CallbackQuery.message.reply_text(_["call_6"])
+                return await temporary_reply(CallbackQuery.message, _["call_6"])
             button = stream_markup(_, chat_id)
             run = await CallbackQuery.message.reply_photo(
                 photo=STREAM_IMG_URL,
@@ -347,7 +351,7 @@ async def del_back_playlist(client, CallbackQuery, _):
             try:
                 await Istkhar.skip_stream(chat_id, queued, video=status, image=image)
             except:
-                return await CallbackQuery.message.reply_text(_["call_6"])
+                return await temporary_reply(CallbackQuery.message, _["call_6"])
             if videoid == "telegram":
                 button = stream_markup(_, chat_id)
                 run = await CallbackQuery.message.reply_photo(
@@ -458,3 +462,4 @@ async def bot_info_popup_cb(client, query):
         "ᴇᴠᴇʀʏᴛʜɪɴɢ ʟᴏᴏᴋs ɢᴏᴏᴅ!"
     )
     await query.answer(text, show_alert=True)
+
