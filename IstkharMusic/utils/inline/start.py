@@ -44,14 +44,14 @@ def private_panel(_, style=None):
     buttons = [
         [
             InlineKeyboardButton(
-                text="🎧 ɪηᴛєɢʀΛᴛє ɪη ʏσυʀ ᴄʜΛᴛ 🎧",
+                text="🎧 ɪηᴛєɢʀᴧᴛє ɪη ʏσυʀ ᴄʜᴧᴛ 🎧",
                 url=f"https://t.me/{app.username}?startgroup=true",
                 style=_s(),
             )
         ],
         [
             InlineKeyboardButton(
-                text="Λʙσυᴛ ☞",
+                text="ᴧʙσυᴛ ☞",
                 callback_data="support_info_page",
                 style=_s(),
             ),
@@ -75,7 +75,7 @@ def private_panel(_, style=None):
         ],
         [
             InlineKeyboardButton(
-                text="♫ ʜєʟᴘ & ᴄσммΛηᴅ ɢυɪᴅє ♫",
+                text="♫ ʜєʟᴘ & ᴄσϻϻᴧηᴅ ɢυɪᴅє ♫",
                 callback_data="settings_back_helper",
                 style=_s(),
             )
