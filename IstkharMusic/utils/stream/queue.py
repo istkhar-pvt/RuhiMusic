@@ -45,6 +45,7 @@ async def put_queue(
     else:
         db[chat_id].append(put)
     autoclean.append(file)
+    return put
 
 
 async def put_queue_index(
@@ -89,3 +90,4 @@ async def put_queue_index(
             db[chat_id].append(put)
     else:
         db[chat_id].append(put)
+    return put
