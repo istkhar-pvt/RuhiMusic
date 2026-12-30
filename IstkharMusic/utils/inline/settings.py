@@ -25,7 +25,7 @@ def setting_markup(_):
 def vote_mode_markup(_, current, mode: Union[bool, str] = None):
     buttons = [
         [
-            colored_button(text="Vᴏᴛɪɴɢ ᴍᴏᴅᴇ ➜", callback_data="VOTEANSWER"),
+            colored_button(text="ᴠσᴛɪηɢ ϻσᴅє ➜", callback_data="VOTEANSWER"),
             colored_button(
                 text=_["ST_B_5"] if mode == True else _["ST_B_6"],
                 callback_data="VOMODECHANGE",
@@ -34,7 +34,7 @@ def vote_mode_markup(_, current, mode: Union[bool, str] = None):
         [
             colored_button(text="-2", callback_data="FERRARIUDTI M"),
             colored_button(
-                text=f"ᴄᴜʀʀᴇɴᴛ : {current}",
+                text=f"ᴄυʀʀєηᴛ : {current}",
                 callback_data="ANSWERVOMODE",
             ),
             colored_button(text="+2", callback_data="FERRARIUDTI A"),
