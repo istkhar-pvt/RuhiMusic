@@ -1,8 +1,9 @@
 from pyrogram import filters
-from pyrogram.enums import ButtonStyle, ChatMemberStatus
+from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from IstkharMusic import app
+from IstkharMusic.utils.inline.extras import expire_notice
 from IstkharMusic.misc import SUDOERS
 from IstkharMusic.utils.database import is_thumb_enabled, thumb_off, thumb_on
 from config import BANNED_USERS
@@ -25,19 +26,16 @@ def _thumb_markup() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(
                     text="єηᴧʙʟє",
                     callback_data="thumb_cb enable",
-                    style=ButtonStyle.SUCCESS,
                 ),
                 InlineKeyboardButton(
                     text="ᴅɪsᴧʙʟє",
                     callback_data="thumb_cb disable",
-                    style=ButtonStyle.SUCCESS,
                 ),
             ],
             [
                 InlineKeyboardButton(
                     text="ᴄʟσsє ⌫",
                     callback_data="thumb_cb close",
-                    style=ButtonStyle.SUCCESS,
                 ),
             ],
         ]
@@ -61,7 +59,7 @@ async def _announce_thumb(chat_id: int, user, enabled: bool):
         f"👤 <b>ʙʏ :</b> {user.mention} (<code>{user.id}</code>)</blockquote>"
     )
     try:
-        await app.send_message(chat_id, msg)
+        expire_notice(await app.send_message(chat_id, msg))
     except Exception:
         pass
 
@@ -133,3 +131,4 @@ async def thumb_callback(_, query: CallbackQuery):
         )
     except Exception:
         pass
+
