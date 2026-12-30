@@ -1,13 +1,10 @@
-import random
-
-from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from config import SUPPORT_GROUP
 
 
 def colored_button(*args, **kwargs):
-    kwargs.setdefault('style', random.choice((ButtonStyle.PRIMARY, ButtonStyle.SUCCESS, ButtonStyle.DANGER)))
+    kwargs.pop('style', None)
     return InlineKeyboardButton(*args, **kwargs)
 
 
@@ -47,3 +44,24 @@ def supp_markup(_):
         ]
     )
     return upl
+
+
+
+# Keep transient control feedback out of the conversation history.
+async def _delete_after(message, delay=20):
+    import asyncio
+    await asyncio.sleep(delay)
+    try:
+        await message.delete()
+    except Exception:
+        pass
+
+
+def expire_notice(message, delay=20):
+    import asyncio
+    asyncio.create_task(_delete_after(message, delay))
+    return message
+
+
+async def temporary_reply(message, *args, **kwargs):
+    return expire_notice(await message.reply_text(*args, **kwargs))
