@@ -22,11 +22,26 @@ class SearchStatus:
             self.status = await self.message.reply_text(text, **kwargs)
         else:
             await self.status.edit_text(text, **kwargs)
+        # A text status replaces the sticker rather than leaving two messages.
+        await self._delete_sticker()
         return self.status
 
+    async def _delete_sticker(self):
+        if self.sticker is not None:
+            try:
+                await self.sticker.delete()
+            except Exception:
+                return
+            self.sticker = None
+
     async def delete(self):
+        # Both are temporary; try each independently even if one was already deleted.
+        await self._delete_sticker()
         if self.status is not None:
-            await self.status.delete()
+            try:
+                await self.status.delete()
+            except Exception:
+                pass
             self.status = None
 
 
