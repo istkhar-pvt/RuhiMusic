@@ -29,28 +29,22 @@ async def send_player_card(chat_id, original_chat_id, videoid, caption, reply_ma
     from IstkharMusic import app
     from IstkharMusic.misc import db
     from IstkharMusic.utils.database import is_thumb_enabled
-    from IstkharMusic.utils.thumbnails import gen_thumb
+    from IstkharMusic.utils.thumbnails import fast_player_thumb
     from pyrogram.errors import FloodWait
 
     if await is_thumb_enabled(chat_id):
         queue = db.get(chat_id) or []
         item = queue[0] if queue and queue[0].get("vidid") == videoid else {}
         try:
-            photo = await gen_thumb(
-                videoid,
-                title=item.get("title"),
-                duration=item.get("dur"),
-                channel=item.get("channel"),
-                views=item.get("views"),
-                elapsed=item.get("played", 0),
-            )
-            return await app.send_photo(
-                chat_id=original_chat_id,
-                photo=photo,
-                caption=caption,
-                reply_markup=reply_markup,
-                reply_to_message_id=reply_to_message_id,
-            )
+            photo = await fast_player_thumb(chat_id, item or {"vidid": videoid})
+            if photo is not None:
+                return await app.send_photo(
+                    chat_id=original_chat_id,
+                    photo=photo,
+                    caption=caption,
+                    reply_markup=reply_markup,
+                    reply_to_message_id=reply_to_message_id,
+                )
         except FloodWait:
             raise
         except Exception as exc:
