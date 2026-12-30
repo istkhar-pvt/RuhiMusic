@@ -5,7 +5,7 @@ import config
 from IstkharMusic import YouTube, app
 from IstkharMusic.core.call import Istkhar
 from IstkharMusic.misc import db
-from IstkharMusic.utils.autoplay import get_autoplay_track
+from IstkharMusic.utils.autoplay import get_autoplay_track, log_autoplay_started
 from IstkharMusic.utils.database import get_loop, is_autoplay, is_thumb_enabled
 from IstkharMusic.utils.decorators import AdminRightsCheck
 from IstkharMusic.utils.inline import close_markup, stream_markup
@@ -154,6 +154,7 @@ async def _skip_locked(message, _, chat_id):
             next_item["seconds"] = next_item["old_second"]
             next_item["speed_path"] = None
             next_item["speed"] = 1.0
+        log_autoplay_started(chat_id, next_item)
         for item in removed:
             await auto_clean(item)
         await clear_status()
