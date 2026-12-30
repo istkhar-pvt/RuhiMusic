@@ -31,7 +31,7 @@ from IstkharMusic.utils.exceptions import AssistantErr
 from IstkharMusic.utils.formatters import check_duration, seconds_to_min, speed_converter
 from IstkharMusic.utils.inline.play import stream_markup
 from IstkharMusic.utils.autoplay import get_autoplay_track, log_autoplay_started
-from IstkharMusic.utils.stream.autoclear import auto_clean
+from IstkharMusic.utils.stream.autoclear import auto_clean, clear_queue_notice
 from IstkharMusic.utils.thumbnails import gen_thumb
 from IstkharMusic.utils.inline.play import send_player_card
 from strings import get_string
@@ -40,7 +40,10 @@ autoend = {}
 counter = {}
 
 async def _clear_(chat_id: int):
+    previous = db.get(chat_id) or []
     db[chat_id] = []
+    for item in previous:
+        await clear_queue_notice(item)
     await remove_active_video_chat(chat_id)
     await remove_active_chat(chat_id)
 
@@ -363,7 +366,8 @@ class Call(PyTgCalls):
                 return await client.leave_call(chat_id, close=False)
             except Exception:
                 return
-        queued = check[0]["file"]
+        playing_item = check[0]
+        queued = playing_item["file"]
         language = await get_lang(chat_id)
         _ = get_string(language)
         title = (check[0]["title"]).title()
@@ -389,6 +393,7 @@ class Call(PyTgCalls):
             stream = self._build_stream(link, video=video)
             try:
                 await self._play_on_assistant(client, chat_id, stream)
+                await clear_queue_notice(playing_item)
             except Exception:
                 return await app.send_message(
                     original_chat_id,
@@ -441,6 +446,7 @@ class Call(PyTgCalls):
             autoplay_item = check[0]
             try:
                 await self._play_on_assistant(client, chat_id, stream)
+                await clear_queue_notice(playing_item)
             except Exception:
                 return await mystic.edit_text(_["call_6"], disable_web_page_preview=True)
             log_autoplay_started(chat_id, autoplay_item)
@@ -468,6 +474,7 @@ class Call(PyTgCalls):
             stream = self._build_stream(videoid, video=video)
             try:
                 await self._play_on_assistant(client, chat_id, stream)
+                await clear_queue_notice(playing_item)
             except Exception:
                 return await app.send_message(
                     original_chat_id,
@@ -486,6 +493,7 @@ class Call(PyTgCalls):
             stream = self._build_stream(queued, video=video)
             try:
                 await self._play_on_assistant(client, chat_id, stream)
+                await clear_queue_notice(playing_item)
             except Exception:
                 return await app.send_message(
                     original_chat_id,
