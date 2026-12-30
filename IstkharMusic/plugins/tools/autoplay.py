@@ -1,8 +1,9 @@
 from pyrogram import filters
-from pyrogram.enums import ButtonStyle, ChatMemberStatus
+from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from IstkharMusic import app
+from IstkharMusic.utils.inline.extras import expire_notice
 from IstkharMusic.misc import SUDOERS
 from IstkharMusic.utils.database import autoplay_off, autoplay_on, is_autoplay
 from config import BANNED_USERS, LOGGER_ID
@@ -25,19 +26,16 @@ def _autoplay_markup() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(
                     text="єηᴧʙʟє",
                     callback_data="autoplay_cb enable",
-                    style=ButtonStyle.SUCCESS,
                 ),
                 InlineKeyboardButton(
                     text="ᴅɪsᴧʙʟє",
                     callback_data="autoplay_cb disable",
-                    style=ButtonStyle.SUCCESS,
                 ),
             ],
             [
                 InlineKeyboardButton(
                     text="ᴄʟσsє ⌫",
                     callback_data="autoplay_cb close",
-                    style=ButtonStyle.SUCCESS,
                 ),
             ],
         ]
@@ -57,9 +55,9 @@ def _autoplay_text(enabled: bool) -> str:
 async def _announce_autoplay(chat_id: int, user, enabled: bool):
     badge = "✅ <b>ᴧυᴛσᴘʟᴧʏ єηᴧʙʟєᴅ</b>" if enabled else "❌ <b>ᴧυᴛσᴘʟᴧʏ ᴅɪsᴧʙʟєᴅ</b>"
     detail = (
-        "ηєxᴛ ʀєʟᴧᴛєᴅ sσηɢ ᴧυᴛσϻᴧᴛɪᴄᴧʟʟʏ ᴘʟᴧʏ ʜσɢᴧ."
+        "ᴛʜє ηєxᴛ ʀєʟᴧᴛєᴅ ᴛʀᴧᴄᴋ ᴡɪʟʟ ᴘʟᴧʏ ᴧυᴛσϻᴧᴛɪᴄᴧʟʟʏ."
         if enabled
-        else "ᴧυᴛσᴘʟᴧʏ ᴧʙ ʙᴧηᴅ ᴋᴧʀ ᴅɪʏᴧ ɢᴧʏᴧ ʜᴧɪ."
+        else "ᴧυᴛσᴘʟᴧʏ ɪs ησᴡ σғғ."
     )
     msg = (
         f"<blockquote>{badge}\n"
@@ -67,7 +65,7 @@ async def _announce_autoplay(chat_id: int, user, enabled: bool):
         f"💡 {detail}</blockquote>"
     )
     try:
-        await app.send_message(chat_id, msg)
+        expire_notice(await app.send_message(chat_id, msg))
     except Exception:
         pass
 
@@ -157,3 +155,4 @@ async def autoplay_callback(_, query: CallbackQuery):
         )
     except Exception:
         pass
+
