@@ -1,19 +1,24 @@
 import asyncio
 import os
 import random
+import time
 from datetime import datetime, timedelta, timezone
 
+from pyrogram import filters
 from pyrogram.enums import ButtonStyle
 from pyrogram.errors import FloodWait
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from config import LOGGER_ID
+from config import LOGGER_ID, OWNER_ID
 from IstkharMusic import LOGGER, app
 from IstkharMusic.utils.database import get_served_chats
 
 BROADCAST_IMG = "IstkharMusic/assets/broadcast_img.jpg"
 IST = timezone(timedelta(hours=5, minutes=30))
 SCHEDULE_HOURS = (7, 13)  # 7:00 AM & 1:00 PM IST daily
+_BROADCAST_LOCK = asyncio.Lock()
+_LAST_BROADCAST = None
+_PROMO_COOLDOWN = 15 * 60
 
 
 def _build_broadcast_content():
@@ -45,26 +50,38 @@ def _build_broadcast_content():
     return caption, markup
 
 
-async def send_scheduled_broadcast():
+async def _send_broadcast_once():
     chats = await get_served_chats()
     caption, markup = _build_broadcast_content()
     sent = 0
     failed = 0
     has_img = os.path.isfile(BROADCAST_IMG)
-
+    chat_ids = set()
     for c in chats:
-        chat_id = int(c["chat_id"])
         try:
-            if has_img:
-                await app.send_photo(chat_id, photo=BROADCAST_IMG, caption=caption, reply_markup=markup)
-            else:
-                await app.send_message(chat_id, text=caption, reply_markup=markup)
-            sent += 1
-            await asyncio.sleep(0.15)
-        except FloodWait as fw:
-            await asyncio.sleep(fw.value + 1)
-        except Exception:
-            failed += 1
+            chat_id = int(c["chat_id"])
+        except (ValueError, TypeError, KeyError):
+            continue
+        if chat_id < 0:
+            chat_ids.add(chat_id)
+
+    for chat_id in sorted(chat_ids):
+        for attempt in range(2):
+            try:
+                if has_img:
+                    await app.send_photo(chat_id, photo=BROADCAST_IMG, caption=caption, reply_markup=markup)
+                else:
+                    await app.send_message(chat_id, text=caption, reply_markup=markup)
+                sent += 1
+                break
+            except FloodWait as fw:
+                if attempt:
+                    failed += 1
+                await asyncio.sleep(fw.value + 1)
+            except Exception:
+                failed += 1
+                break
+        await asyncio.sleep(0.5)
 
     try:
         now_ist = datetime.now(IST).strftime("%Y-%m-%d %I:%M %p IST")
@@ -78,6 +95,46 @@ async def send_scheduled_broadcast():
         )
     except Exception:
         pass
+    return sent, failed
+
+
+async def send_scheduled_broadcast():
+    global _LAST_BROADCAST
+    if _BROADCAST_LOCK.locked():
+        return None
+    async with _BROADCAST_LOCK:
+        now = time.monotonic()
+        if _LAST_BROADCAST is not None and now - _LAST_BROADCAST < _PROMO_COOLDOWN:
+            return None
+        _LAST_BROADCAST = now
+        try:
+            return await _send_broadcast_once()
+        finally:
+            _LAST_BROADCAST = time.monotonic()
+
+
+@app.on_message(filters.command("selfpromo") & filters.user(OWNER_ID) & ~filters.forwarded)
+async def selfpromo_command(client, message):
+    if not message.from_user or message.from_user.id != OWNER_ID:
+        return
+    if _BROADCAST_LOCK.locked():
+        return await message.reply_text("<blockquote>❖ ʙʀσᴧᴅᴄᴧsᴛ ɪs ᴧʟʀєᴧᴅʏ ʀυηηɪηɢ.</blockquote>")
+    if _LAST_BROADCAST is not None and time.monotonic() - _LAST_BROADCAST < _PROMO_COOLDOWN:
+        return await message.reply_text("<blockquote>❖ ᴘʟєᴧsє ᴡᴧɪᴛ 15 ϻɪηυᴛєs ʙєᴄᴧυsє ᴧ ᴘʀσϻσ ᴊυsᴛ ʀᴧη.</blockquote>")
+    status = await message.reply_text("<blockquote>📢 <b>sєʟғ ᴘʀσϻσ sᴛᴧʀᴛєᴅ...</b></blockquote>")
+    try:
+        result = await send_scheduled_broadcast()
+        if result is None:
+            return await status.edit_text("<blockquote>❖ ʙʀσᴧᴅᴄᴧsᴛ ɪs ʙυsʏ σʀ ση ᴄσσʟᴅσᴡη.</blockquote>")
+        sent, failed = result
+        await status.edit_text(
+            "<blockquote>✅ <b>sєʟғ ᴘʀσϻσ ᴄσϻᴘʟєᴛєᴅ</b>\n"
+            f"◎ sєηᴛ : <code>{sent}</code>\n"
+            f"◎ ғᴧɪʟєᴅ : <code>{failed}</code></blockquote>"
+        )
+    except Exception as exc:
+        LOGGER(__name__).warning(f"Self-promo error: {exc}")
+        await status.edit_text("<blockquote>❖ ʙʀσᴧᴅᴄᴧsᴛ ғᴧɪʟєᴅ. ᴄʜєᴄᴋ ʟσɢs.</blockquote>")
 
 
 async def auto_broadcast_loop():
