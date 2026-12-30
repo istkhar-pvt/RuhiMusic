@@ -28,7 +28,7 @@ def start_panel(_):
                 style=rand_style(),
             ),
             InlineKeyboardButton(
-                text="sυᴘᴘσʀᴛ ☏",
+                text=_["S_B_9"],
                 url=SUPPORT_URL,
                 style=rand_style(),
             ),
@@ -44,38 +44,38 @@ def private_panel(_, style=None):
     buttons = [
         [
             InlineKeyboardButton(
-                text="🎧 ɪηᴛєɢʀᴧᴛє ɪη ʏσυʀ ᴄʜᴧᴛ 🎧",
+                text=_["S_B_3"],
                 url=f"https://t.me/{app.username}?startgroup=true",
                 style=_s(),
             )
         ],
         [
             InlineKeyboardButton(
-                text="ᴧʙσυᴛ ☞",
+                text=_["S_B_5"],
                 callback_data="support_info_page",
                 style=_s(),
             ),
             InlineKeyboardButton(
-                text="ɪηғσ 🏛",
+                text=_["S_B_2"],
                 callback_data="bot_info_popup",
                 style=_s(),
             ),
         ],
         [
             InlineKeyboardButton(
-                text="sσυʀᴄє",
+                text=_["S_B_7"],
                 callback_data="source_info_page",
                 style=_s(),
             ),
             InlineKeyboardButton(
-                text="ᴄʟσηє",
+                text="˹ ᴄʟσηє ˼",
                 url=CLONE_BOT_URL,
                 style=_s(),
             ),
         ],
         [
             InlineKeyboardButton(
-                text="♫ ʜєʟᴘ & ᴄσϻϻᴧηᴅ ɢυɪᴅє ♫",
+                text=_["S_B_4"],
                 callback_data="settings_back_helper",
                 style=_s(),
             )
