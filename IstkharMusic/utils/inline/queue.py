@@ -41,7 +41,7 @@ def queue_markup(
             ),
         ],
     ]
-    info_row = [colored_button(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup")]
+    info_row = [colored_button(text="🏛 ʙσᴛ-ɪηғσ", callback_data="bot_info_popup")]
     upl = InlineKeyboardMarkup((not_dur if DURATION == "Unknown" else dur) + [info_row])
     return upl
 
@@ -67,7 +67,7 @@ def queue_back_markup(_, CPLAY):
 def aq_markup(_, chat_id):
     buttons = [
         [
-            colored_button(text="🏛 ʙᴏᴛ-ɪɴғᴏ", callback_data="bot_info_popup"),
+            colored_button(text="🏛 ʙσᴛ-ɪηғσ", callback_data="bot_info_popup"),
         ],
         [
             colored_button(
