@@ -42,7 +42,7 @@ async def start_pm(client, message: Message, _):
         if name.startswith("help"):
             keyboard = help_pannel(_)
             return await message.reply_photo(
-                photo=config.START_IMG_URL,
+                photo=config.rotating_image("start"),
                 caption=_["help_1"].format(config.SUPPORT_GROUP),
                 protect_content=True,
                 reply_markup=keyboard,
@@ -103,7 +103,7 @@ async def start_pm(client, message: Message, _):
     UP, CPU, RAM, DISK = await bot_sys_stats()
 
     await message.reply_photo(
-        photo=config.START_IMG_URL,
+        photo=config.rotating_image("start"),
         caption=_["start_2"].format(
             message.from_user.mention,
             app.mention,
@@ -133,7 +133,7 @@ async def start_gp(client, message: Message, _):
     uptime = int(time.time() - _boot_)
 
     await message.reply_photo(
-        photo=config.START_IMG_URL,
+        photo=config.rotating_image("start"),
         caption=_["start_1"].format(app.mention, get_readable_time(uptime)),
         reply_markup=InlineKeyboardMarkup(out),
     )
@@ -225,16 +225,10 @@ async def back_to_start_cb(client, query: CallbackQuery):
         CPU,
         RAM,
     )
-    if query.message.video:
-        await query.message.edit_media(
-            media=InputMediaPhoto(media=config.START_IMG_URL, caption=caption),
-            reply_markup=InlineKeyboardMarkup(out),
-        )
-    else:
-        await query.message.edit_caption(
-            caption=caption,
-            reply_markup=InlineKeyboardMarkup(out),
-        )
+    await query.message.edit_media(
+        media=InputMediaPhoto(media=config.rotating_image("start"), caption=caption),
+        reply_markup=InlineKeyboardMarkup(out),
+    )
     await query.answer()
 
 @app.on_message(filters.new_chat_members, group=-1)
@@ -266,7 +260,7 @@ async def welcome(client, message: Message):
 
                 out = start_panel(_)
                 await message.reply_photo(
-                    photo=config.START_IMG_URL,
+                    photo=config.rotating_image("start"),
                     caption=_["start_3"].format(
                         message.from_user.first_name,
                         app.mention,
